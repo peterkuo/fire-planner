@@ -1,0 +1,3395 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="FIRE Planner — 100% private local Monte Carlo retirement simulator with 1,000 trials, sequence-of-returns stress test, P10/P50/P90 fan chart, and Lean/Regular/Fat/Coast FIRE milestones.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FIRE Planner — Local Monte Carlo Simulator">
+  <meta property="og:description" content="100% local, private retirement planning. Run 1,000 Monte Carlo trials with sequence-of-returns crash testing and Lean/Regular/Fat/Coast FIRE comparison.">
+  <title>FIRE Planner</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #222e27;
+  --muted: #5a665d;
+  --accent: #2d5a46;
+  --accent-soft: #e6efe9;
+  --amber: #b46924;
+  --amber-soft: #f9efe2;
+  --risk: #b4423b;
+  --risk-soft: #f9e8e6;
+  --teal: #2c6d7a;
+  --teal-soft: #e6f0f2;
+  --line: #e2e0d5;
+  --line-strong: #cbc8bc;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 24px;
+  font: 100%/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(20px, 3svh, 40px); }
+}
+@media (max-width: 720px) {
+  :root { --top-gap: clamp(32px, 5svh, 56px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 20px; }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right, 0px))
+           max(24px, env(safe-area-inset-bottom, 0px))
+           max(14px, env(safe-area-inset-left, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.shell {
+  width: min(100%, 78rem);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.brand-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.release {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+
+.author-inline {
+  color: #6f7a72;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.privacy-pill {
+  font-size: 0.78rem;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Controls */
+button, select, input[type="number"], #offline {
+  font: inherit;
+  color: inherit;
+  border-radius: 10px;
+  min-height: var(--tap-min);
+  touch-action: manipulation;
+}
+
+button, select, #offline {
+  cursor: pointer;
+}
+
+button {
+  border: 1px solid transparent;
+  background: var(--line);
+  padding: 8px 14px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: filter 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+button:hover { filter: brightness(0.96); }
+button:active { filter: brightness(0.9); }
+
+.btn-icon {
+  min-width: var(--tap-min);
+  padding: 0 12px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  font-size: 0.9rem;
+}
+
+.btn-secondary.small {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 0.84rem;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--line);
+  font-size: 0.88rem;
+}
+
+select {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  padding: 6px 10px;
+  font-size: 0.92rem;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+}
+
+input[type="number"] {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  padding: 8px 12px;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 28px;
+  cursor: pointer;
+  margin: 2px 0 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Main workspace layout */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  min-width: 0;
+}
+
+.inputs-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.panel-head h1 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.cur-wrap select {
+  min-height: 36px;
+  font-size: 0.85rem;
+  padding: 4px 8px;
+}
+
+.micro-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.preset-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.chip {
+  min-height: 36px;
+  padding: 5px 6px;
+  font-size: 0.82rem;
+  background: var(--bg);
+  border-color: var(--line);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.age-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.field.compact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.field.compact span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.field.compact input {
+  text-align: center;
+  padding: 6px 6px;
+  min-height: 40px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.field-hint {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.triple-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+
+.field-group.slim label {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.num-pill {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  min-width: 3.4rem;
+  text-align: right;
+}
+
+.real-rate-note {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.84rem;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.real-rate-note strong {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Advanced collapsible */
+.advanced-box {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.advanced-box summary,
+.data-table-wrap summary {
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+}
+.advanced-box summary::-webkit-details-marker,
+.data-table-wrap summary::-webkit-details-marker {
+  display: none;
+}
+.advanced-box summary::before,
+.data-table-wrap summary::before {
+  content: "▸";
+  display: inline-block;
+  font-size: 0.85em;
+  transition: transform 140ms ease;
+}
+.advanced-box[open] summary::before,
+.data-table-wrap[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.advanced-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.segmented.small {
+  display: inline-grid;
+  grid-template-columns: repeat(2, auto);
+}
+
+.seg {
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.seg.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+#shockCrash.active {
+  color: var(--risk);
+  background: var(--risk-soft);
+}
+
+.hint-line {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.panel-footer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.panel-footer button {
+  flex: 1 1 auto;
+  font-size: 0.84rem;
+  min-height: 40px;
+}
+
+/* Results column */
+.results-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.kpi-value {
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.kpi-sub {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.kpi-survival.good {
+  border-color: #b7d2c2;
+  background: #f5fbf7;
+}
+.kpi-survival.good .kpi-value { color: var(--accent); }
+
+.kpi-survival.warn {
+  border-color: #e6c6a2;
+  background: var(--amber-soft);
+}
+.kpi-survival.warn .kpi-value { color: var(--amber); }
+
+.kpi-survival.risk {
+  border-color: #e3b4b0;
+  background: var(--risk-soft);
+}
+.kpi-survival.risk .kpi-value { color: var(--risk); }
+
+/* Fan chart card */
+.chart-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.chart-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend em { font-style: normal; }
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.swatch.p90 { background: rgba(45, 90, 70, 0.55); }
+.swatch.p50 { background: var(--accent); height: 4px; }
+.swatch.p10 { background: repeating-linear-gradient(90deg, var(--risk) 0 4px, transparent 4px 7px); }
+.swatch.tgt { background: repeating-linear-gradient(90deg, var(--amber) 0 5px, transparent 5px 8px); }
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(260px, 38vh, 380px);
+  min-width: 0;
+}
+
+#fanCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+  border-radius: 8px;
+}
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(34, 46, 39, 0.94);
+  color: #fff;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  min-width: 158px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  font-variant-numeric: tabular-nums;
+  z-index: 4;
+}
+
+.chart-tooltip[hidden] { display: none; }
+
+.tip-head {
+  font-weight: 700;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  padding-bottom: 3px;
+}
+
+.tip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tip-row.p10 strong { color: #f6b0ab; }
+.tip-row.p50 strong { color: #b7e3c9; }
+.tip-row.tgt strong { color: #f7cf9c; }
+
+/* Copyable percentile table */
+.data-table-wrap {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin-top: 6px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table th, .data-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.data-table th:first-child,
+.data-table td:first-child,
+.data-table th:nth-child(2),
+.data-table td:nth-child(2) {
+  text-align: left;
+}
+
+.data-table th {
+  color: var(--muted);
+  font-weight: 600;
+  background: var(--bg);
+}
+
+/* 4-tier FIRE comparison cards */
+.tiers-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tiers-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.tiers-sub {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.tier-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tier-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tier-card.regular { border-top: 3px solid var(--accent); }
+.tier-card.lean { border-top: 3px solid #6b9080; }
+.tier-card.fat { border-top: 3px solid var(--amber); }
+.tier-card.coast { border-top: 3px solid var(--teal); }
+
+.tier-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.tier-desc {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.tier-target {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.tier-age {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.tier-card.coast .tier-age { color: var(--teal); }
+.tier-age.done {
+  display: inline-block;
+  align-self: flex-start;
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+}
+
+.progress-track {
+  height: 6px;
+  background: var(--bg);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 180ms ease;
+}
+
+.tier-card.coast .progress-fill { background: var(--teal); }
+.tier-card.fat .progress-fill { background: var(--amber); }
+
+.tier-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Error bar & Toast */
+.error-bar {
+  max-width: 78rem;
+  margin: 0 auto 12px;
+  background: var(--risk-soft);
+  color: var(--risk);
+  border: 1px solid #e3b4b0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.error-bar[hidden] { display: none; }
+
+.toast {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(34, 46, 39, 0.94);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(92vw, 34rem);
+  z-index: 40;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.toast[hidden] { display: none; }
+
+.toast-undo {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  min-height: 30px;
+  padding: 2px 10px;
+  font-size: 0.8rem;
+  border-radius: 999px;
+}
+
+/* Dialog / Help */
+dialog {
+  color: inherit;
+  width: min(92vw, 32rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+}
+
+dialog::backdrop { background: rgba(34, 46, 39, 0.35); }
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.dialog-head h2 { margin: 0; }
+
+.guide-section { margin-bottom: 14px; }
+.guide-section h3 { margin: 0 0 4px; font-size: 0.96rem; color: var(--accent); }
+.guide-section p { margin: 0; font-size: 0.9rem; line-height: 1.55; }
+
+dialog h3 { margin-bottom: 0.25rem; font-size: 0.95rem; }
+dialog p { margin-top: 0.25rem; font-size: 0.9rem; }
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  background: var(--line);
+  padding: 10px 14px;
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid var(--line-strong);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.88rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--line); overflow-wrap: anywhere; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; }
+
+/* History panel */
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--line); text-decoration: none; padding: 8px 12px; border-radius: 10px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+/* Responsive breakpoints */
+@media (max-width: 1080px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .kpi-grid, .tier-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .privacy-pill { display: none; }
+  .kpi-grid, .tier-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .kpi-card, .tier-card {
+    padding: 12px;
+  }
+  .kpi-value {
+    font-size: 1.25rem;
+  }
+  .tier-target {
+    font-size: 1.1rem;
+  }
+  .panel { padding: 14px; }
+  .topbar-actions { width: 100%; justify-content: flex-end; }
+  .chart-head { flex-direction: column; align-items: flex-start; }
+  .chart-controls { width: 100%; justify-content: space-between; }
+  .canvas-wrap { height: 260px; }
+  .segmented .seg { padding: 4px 6px; font-size: 0.76rem; }
+  .field.compact span { font-size: 0.74rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div id="errorBar" class="error-bar" role="alert" hidden>
+    <span data-text="errorBanner">An unexpected error occurred during simulation.</span>
+    <button id="errorReload" type="button" data-text="errorReload">Reset &amp; reload</button>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong class="brand-title" data-text="appName">FIRE Planner</strong>
+        <small class="release" dir="ltr"><span id="version">v001</span> · Beta <span class="author-inline">by TaiOne</span></small>
+      </div>
+      <div class="topbar-actions">
+        <span class="privacy-pill" data-text="privacyBadge">100% local · Zero uploads</span>
+        <button id="shareBtn" class="btn-secondary" type="button" aria-label="Copy shareable scenario link">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span data-text="shareBtn">Share</span>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" class="btn-icon" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="panel-head">
+          <h1 id="inputsHeading" data-text="inputsTitle">Your Plan</h1>
+          <div class="cur-wrap">
+            <label class="sr-only" for="currency" data-text="currencyLabel">Currency</label>
+            <select id="currency">
+              <option value="TWD">TWD (NT$)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="JPY">JPY (¥)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="presets-bar" role="group" aria-labelledby="presetsLabel">
+          <span id="presetsLabel" class="micro-label" data-text="presetsLabel">Quick scenarios</span>
+          <div class="preset-chips">
+            <button type="button" class="chip" data-preset="starter" data-text="presetStarter">Early Starter</button>
+            <button type="button" class="chip active" data-preset="balanced" data-text="presetBalanced">Balanced</button>
+            <button type="button" class="chip" data-preset="sprint" data-text="presetSprint">Fast Track</button>
+          </div>
+        </div>
+
+        <div class="age-grid">
+          <label class="field compact">
+            <span data-text="currentAgeLabel">Current age</span>
+            <input id="currentAge" type="number" inputmode="numeric" min="18" max="80" step="1">
+          </label>
+          <label class="field compact">
+            <span data-text="retireAgeLabel">Target retire age</span>
+            <input id="retireAge" type="number" inputmode="numeric" min="18" max="100" step="1">
+          </label>
+          <label class="field compact">
+            <span data-text="lifeExpectancyLabel">Plan through age</span>
+            <input id="lifeExpectancy" type="number" inputmode="numeric" min="50" max="105" step="1">
+          </label>
+        </div>
+
+        <div class="field-group">
+          <div class="field-head">
+            <label for="currentAssets" data-text="currentAssetsLabel">Current portfolio</label>
+            <span id="currentAssetsHint" class="field-hint"></span>
+          </div>
+          <input id="currentAssets" type="number" inputmode="numeric" min="0" step="10000">
+          <input id="currentAssetsRange" type="range" min="0" max="100000000" step="100000" aria-label="Current portfolio slider">
+        </div>
+
+        <div class="field-group">
+          <div class="field-head">
+            <label for="monthlySavings" data-text="monthlySavingsLabel">Monthly savings</label>
+            <span id="monthlySavingsHint" class="field-hint"></span>
+          </div>
+          <input id="monthlySavings" type="number" inputmode="numeric" min="0" step="1000">
+          <input id="monthlySavingsRange" type="range" min="0" max="500000" step="5000" aria-label="Monthly savings slider">
+        </div>
+
+        <div class="field-group">
+          <div class="field-head">
+            <label for="annualExpense" data-text="annualExpenseLabel">Annual retirement spend</label>
+            <span id="annualExpenseHint" class="field-hint"></span>
+          </div>
+          <input id="annualExpense" type="number" inputmode="numeric" min="1" step="10000">
+          <input id="annualExpenseRange" type="range" min="1" max="6000000" step="30000" aria-label="Annual retirement spend slider">
+        </div>
+
+        <div class="triple-metrics">
+          <div class="field-group slim">
+            <div class="field-head">
+              <label for="swr" data-text="swrLabel">Safe withdrawal rate</label>
+              <output id="swrOut" class="num-pill">4.0%</output>
+            </div>
+            <input id="swr" type="range" min="2" max="7" step="0.1" aria-label="Safe withdrawal rate">
+          </div>
+
+          <div class="field-group slim">
+            <div class="field-head">
+              <label for="expectedReturn" data-text="expectedReturnLabel">Expected return (nominal)</label>
+              <output id="returnOut" class="num-pill">7.0%</output>
+            </div>
+            <input id="expectedReturn" type="range" min="0" max="14" step="0.25" aria-label="Expected annual return">
+          </div>
+
+          <div class="field-group slim">
+            <div class="field-head">
+              <label for="inflation" data-text="inflationLabel">Inflation rate</label>
+              <output id="inflationOut" class="num-pill">2.5%</output>
+            </div>
+            <input id="inflation" type="range" min="0" max="8" step="0.1" aria-label="Inflation rate">
+          </div>
+        </div>
+
+        <div class="real-rate-note">
+          <span data-text="realReturnInline">Real return</span>
+          <strong id="realReturnVal" dir="ltr">4.4%</strong>
+        </div>
+
+        <details class="advanced-box" id="advancedBox">
+          <summary data-text="advancedSummary">Volatility &amp; Crash Stress Test</summary>
+          <div class="advanced-body">
+            <div class="field-group slim">
+              <div class="field-head">
+                <label for="volatility" data-text="volatilityLabel">Annual volatility (std dev)</label>
+                <output id="volatilityOut" class="num-pill">15%</output>
+              </div>
+              <input id="volatility" type="range" min="0" max="35" step="1" aria-label="Annual volatility">
+            </div>
+
+            <div class="shock-toggle">
+              <span class="micro-label" data-text="shockLabel">Sequence-of-returns stress test</span>
+              <div class="segmented" role="group" aria-label="Sequence-of-returns stress test">
+                <button type="button" id="shockNone" class="seg active" data-text="shockOff">Normal market</button>
+                <button type="button" id="shockCrash" class="seg" data-text="shockOn">Early bear (−25%, −15%)</button>
+              </div>
+              <p class="hint-line" data-text="shockDesc">Forces −25% (Year 1) and −15% (Year 2) immediately after retirement.</p>
+            </div>
+          </div>
+        </details>
+
+        <div class="panel-footer">
+          <button id="useFireAgeBtn" type="button" class="btn-secondary" data-text="useFireAge">Use P50 FIRE age</button>
+          <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset defaults</button>
+        </div>
+      </aside>
+
+      <section class="results-col" aria-live="polite">
+        <div class="kpi-grid">
+          <article class="kpi-card kpi-survival" id="kpiSurvivalCard">
+            <span class="kpi-label" data-text="kpiSurvivalLabel">Portfolio survival</span>
+            <output id="kpiSurvival" class="kpi-value" dir="ltr">—</output>
+            <small id="kpiSurvivalSub" class="kpi-sub"></small>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label" data-text="kpiTargetLabel">Regular FIRE target</span>
+            <output id="kpiTarget" class="kpi-value" dir="ltr">—</output>
+            <small id="kpiTargetSub" class="kpi-sub"></small>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label" data-text="kpiAtRetireLabel">Median at retire (P50)</span>
+            <output id="kpiAtRetire" class="kpi-value" dir="ltr">—</output>
+            <small id="kpiAtRetireSub" class="kpi-sub"></small>
+          </article>
+          <article class="kpi-card">
+            <span id="kpiEndLabel" class="kpi-label">Balance at age 90 (P50)</span>
+            <output id="kpiEnd" class="kpi-value" dir="ltr">—</output>
+            <small id="kpiEndSub" class="kpi-sub"></small>
+          </article>
+        </div>
+
+        <article class="panel chart-panel">
+          <div class="chart-head">
+            <h2 data-text="chartTitle">1,000-Trial Monte Carlo Wealth Fan</h2>
+            <div class="chart-controls">
+              <div class="segmented small" role="group" aria-label="Currency adjustment">
+                <button type="button" id="modeReal" class="seg active" data-text="chartModeReal">Today's $</button>
+                <button type="button" id="modeNominal" class="seg" data-text="chartModeNominal">Nominal</button>
+              </div>
+              <button type="button" id="rerollBtn" class="btn-secondary small" data-text="rerollBtn">Reroll</button>
+              <button type="button" id="exportPngBtn" class="btn-secondary small" data-text="exportPngBtn">Save PNG</button>
+            </div>
+          </div>
+
+          <div class="legend" aria-hidden="true">
+            <span><i class="swatch p90"></i><em data-text="legendP90">P90 Optimistic</em></span>
+            <span><i class="swatch p50"></i><em data-text="legendP50">P50 Median</em></span>
+            <span><i class="swatch p10"></i><em data-text="legendP10">P10 Downside</em></span>
+            <span><i class="swatch tgt"></i><em data-text="legendTarget">FIRE target</em></span>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="fanCanvas" aria-label="Monte Carlo P10, P50, P90 wealth projection fan chart"></canvas>
+            <div id="chartTooltip" class="chart-tooltip" hidden></div>
+          </div>
+
+          <details class="data-table-wrap">
+            <summary data-text="tableSummary">Percentile data table (copyable)</summary>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-text="colAge">Age</th>
+                    <th data-text="colPhase">Phase</th>
+                    <th data-text="colP10">P10</th>
+                    <th data-text="colP50">P50</th>
+                    <th data-text="colP90">P90</th>
+                    <th data-text="colTarget">Target</th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+            </div>
+          </details>
+        </article>
+
+        <section class="tiers-section" aria-labelledby="tiersHeading">
+          <div class="tiers-head">
+            <h2 id="tiersHeading" data-text="tiersTitle">FIRE Milestone Comparison</h2>
+            <p id="tiersSub" class="tiers-sub"></p>
+          </div>
+          <div id="tierGrid" class="tier-grid"></div>
+        </section>
+
+        <p class="disclaimer" data-text="disclaimer">For educational planning only — not financial advice. Simulates lognormal annual returns with constant real withdrawals.</p>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" data-text="undoBtn" hidden>Undo</button>
+  </div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="btn-icon" aria-label="Close">×</button>
+    </form>
+
+    <div class="guide-section">
+      <h3 data-text="helpHowTitle">Reading the fan chart</h3>
+      <p id="helpHowBody"></p>
+    </div>
+    <div class="guide-section">
+      <h3 data-text="helpFireTitle">Lean, Regular, Fat &amp; Coast FIRE</h3>
+      <p id="helpFireBody"></p>
+    </div>
+    <div class="guide-section">
+      <h3 data-text="helpPrivacyTitle">Privacy &amp; stress testing</h3>
+      <p id="helpPrivacyBody"></p>
+    </div>
+    <div class="guide-section">
+      <h3 data-text="helpShortcutsTitle">Tips &amp; shortcuts</h3>
+      <p id="helpShortcutsBody"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+        <a id="moreAppsLink" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore more tools by TaiOne ↗</a>
+      </div>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const shellMessages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+// Full handcrafted copy for English & Traditional Chinese (Taiwan) during Beta.
+// Other 16 locales inherit English domain strings as fallback so shell stays localized cleanly.
+const fireEn = {
+  appName: "FIRE Planner",
+  privacyBadge: "100% local · Zero uploads",
+  shareBtn: "Share",
+  shareAria: "Copy shareable scenario link",
+  otherApps: "Explore more tools by TaiOne ↗",
+  otherAppsAria: "Explore more tools by TaiOne (opens in a new tab)",
+  presetsLabel: "Quick scenarios",
+  presetStarter: "Early Starter",
+  presetBalanced: "Balanced",
+  presetSprint: "Fast Track",
+  inputsTitle: "Your Plan",
+  currencyLabel: "Currency",
+  currentAgeLabel: "Current age",
+  retireAgeLabel: "Target retire age",
+  lifeExpectancyLabel: "Plan through age",
+  useFireAge: "Use P50 FIRE age",
+  currentAssetsLabel: "Current portfolio",
+  monthlySavingsLabel: "Monthly savings",
+  annualExpenseLabel: "Annual retirement spend",
+  swrLabel: "Safe withdrawal rate",
+  expectedReturnLabel: "Expected return (nominal)",
+  inflationLabel: "Inflation rate",
+  realReturnInline: "Real return",
+  advancedSummary: "Volatility & Crash Stress Test",
+  volatilityLabel: "Annual volatility (std dev)",
+  shockLabel: "Sequence-of-returns stress test",
+  shockDesc: "Forces −25% (Year 1) and −15% (Year 2) immediately after retirement.",
+  shockOff: "Normal market",
+  shockOn: "Early bear (−25%, −15%)",
+  resetBtn: "Reset defaults",
+  undoBtn: "Undo",
+  resetDone: "Reset to sample scenario.",
+  kpiSurvivalLabel: "Portfolio survival",
+  kpiSurvivalHint: "Lasts through age {age} (1,000 trials)",
+  kpiSurvivalWarn: "Median depletion: age {age}",
+  kpiTargetLabel: "Regular FIRE target",
+  kpiTargetHint: "{swr}% rule · {monthly}/mo",
+  kpiAtRetireLabel: "Median at retire (P50)",
+  kpiAtRetireHint: "Implied WR: {wr}%",
+  kpiEndMedianLabel: "Balance at age {age} (P50)",
+  kpiEndBandHint: "P10 {p10} · P90 {p90}",
+  chartTitle: "1,000-Trial Monte Carlo Wealth Fan",
+  chartModeReal: "Today's $",
+  chartModeNominal: "Nominal",
+  rerollBtn: "Reroll",
+  exportPngBtn: "Save PNG",
+  legendP90: "P90 Optimistic",
+  legendP50: "P50 Median",
+  legendP10: "P10 Downside",
+  legendTarget: "FIRE target",
+  retireShort: "Retire",
+  ageLabel: "Age",
+  phaseAccum: "Saving",
+  phaseDrawdown: "Retired",
+  targetShort: "Target",
+  tiersTitle: "FIRE Milestone Comparison",
+  tiersSubtitle: "Projected using {real}% real return and 1,000 randomized market paths.",
+  tierLeanName: "Lean FIRE",
+  tierLeanDesc: "75% spend · Minimalist",
+  tierRegularName: "Regular FIRE",
+  tierRegularDesc: "100% spend · Planned life",
+  tierFatName: "Fat FIRE",
+  tierFatDesc: "150% spend · Abundant",
+  tierCoastName: "Coast FIRE",
+  tierCoastDesc: "Stop saving now, grow to age {age}",
+  tierAchieved: "Achieved today",
+  tierAgeFormat: "Est. age {age}",
+  tierHitRate: "{rate}% paths hit",
+  tierNotReached: "Beyond age {age}",
+  tierProgress: "{pct}% funded",
+  tableSummary: "Percentile data table (copyable)",
+  colAge: "Age",
+  colPhase: "Phase",
+  colP10: "P10",
+  colP50: "P50",
+  colP90: "P90",
+  colTarget: "Target",
+  disclaimer: "For educational planning only — not financial advice. Simulates lognormal annual returns with constant real withdrawals.",
+  toastShared: "Scenario link copied (kept in #fragment, never sent to servers).",
+  toastShareFail: "Copy failed. Copy the URL from your address bar.",
+  toastPng: "Chart PNG saved.",
+  toastReroll: "Generated 1,000 new random paths.",
+  toastLoadedHash: "Loaded shared scenario from link.",
+  toastBadStorage: "Stored settings looked corrupted and were safely reset.",
+  errorBanner: "An unexpected error occurred during simulation.",
+  errorReload: "Reset & reload",
+  helpHowTitle: "Reading the fan chart",
+  helpHowBody: "Runs **1,000 independent Monte Carlo trials** locally using lognormal returns. **P50** is the median path, **P10** captures harsh bottom-10% sequences (like early bear markets), and **P90** shows favorable top-10% runs.",
+  helpFireTitle: "Lean, Regular, Fat & Coast FIRE",
+  helpFireBody: "**Lean / Regular / Fat** equal **75% / 100% / 150%** of your annual retirement spend divided by your withdrawal rate (default **4%**). **Coast FIRE** is the portfolio needed **today** so compounding alone hits Regular FIRE by your retirement age — even with **$0 future savings**.",
+  helpPrivacyTitle: "Privacy & stress testing",
+  helpPrivacyBody: "All household numbers stay **100% inside your browser**. **Share** encodes parameters only in the URL **#fragment**, which browsers never send to servers. Toggle **Early bear (−25%, −15%)** to test sequence-of-returns crash risk right after retirement.",
+  helpShortcutsTitle: "Tips & shortcuts",
+  helpShortcutsBody: "Press **?** to open Help, **Esc** to close, and **Ctrl+S / ⌘S** to save an offline HTML copy. Hover or drag across the chart to inspect any exact age. Beta note: full UI translations currently cover **English** and **繁體中文** (other locales use English for finance terms)."
+};
+
+const fireZhTW = {
+  appName: "財務自由模擬器",
+  privacyBadge: "100% 本機計算 · 零上傳",
+  shareBtn: "分享",
+  shareAria: "複製試算設定連結",
+  otherApps: "查看 TaiOne 的其他應用程式 ↗",
+  otherAppsAria: "查看 TaiOne 的其他應用程式（另開分頁）",
+  presetsLabel: "快速範例",
+  presetStarter: "小資起步",
+  presetBalanced: "穩健家庭",
+  presetSprint: "加速衝刺",
+  inputsTitle: "財務參數",
+  currencyLabel: "幣別",
+  currentAgeLabel: "目前年齡",
+  retireAgeLabel: "預計退休年齡",
+  lifeExpectancyLabel: "模擬至幾歲",
+  useFireAge: "套用 P50 達標年齡",
+  currentAssetsLabel: "目前投資資產",
+  monthlySavingsLabel: "每月儲蓄投入",
+  annualExpenseLabel: "退休年支出（今日幣值）",
+  swrLabel: "安全提領率 (SWR)",
+  expectedReturnLabel: "預期年化報酬（名目）",
+  inflationLabel: "年通膨率",
+  realReturnInline: "實質報酬",
+  advancedSummary: "波動度與股災壓力測試",
+  volatilityLabel: "年化波動度（標準差）",
+  shockLabel: "退休初期股災順序風險測試",
+  shockDesc: "在剛退休的前 2 年強制模擬 −25% 與 −15% 連續熊市。",
+  shockOff: "常態隨機",
+  shockOn: "初期股災 (−25%, −15%)",
+  resetBtn: "重設範例",
+  undoBtn: "復原",
+  resetDone: "已回復預設範例。",
+  kpiSurvivalLabel: "資產存活機率",
+  kpiSurvivalHint: "撐到 {age} 歲未耗盡（1,000 次模擬）",
+  kpiSurvivalWarn: "失敗路徑中位耗盡：{age} 歲",
+  kpiTargetLabel: "一般財務自由目標",
+  kpiTargetHint: "依 {swr}% 法則 · 月花 {monthly}",
+  kpiAtRetireLabel: "退休時中位資產 (P50)",
+  kpiAtRetireHint: "實際推算提領率：{wr}%",
+  kpiEndMedianLabel: "{age} 歲中位資產 (P50)",
+  kpiEndBandHint: "保守 {p10} · 樂觀 {p90}",
+  chartTitle: "1,000 次蒙地卡羅資產扇形曲線",
+  chartModeReal: "實質購買力",
+  chartModeNominal: "名目金額",
+  rerollBtn: "重骰路徑",
+  exportPngBtn: "下載圖表",
+  legendP90: "P90 樂觀",
+  legendP50: "P50 中位",
+  legendP10: "P10 保守",
+  legendTarget: "FIRE 目標線",
+  retireShort: "退休",
+  ageLabel: "年齡",
+  phaseAccum: "累積期",
+  phaseDrawdown: "提領期",
+  targetShort: "目標",
+  tiersTitle: "FIRE 財務自由達標對照",
+  tiersSubtitle: "依預期實質報酬（{real}%/年）與 1,000 次隨機市場路徑比較。",
+  tierLeanName: "Lean FIRE",
+  tierLeanDesc: "75% 支出 · 簡樸自由",
+  tierRegularName: "Regular FIRE",
+  tierRegularDesc: "100% 支出 · 目標生活",
+  tierFatName: "Fat FIRE",
+  tierFatDesc: "150% 支出 · 寬裕享樂",
+  tierCoastName: "Coast FIRE",
+  tierCoastDesc: "停止存錢，複利滾至 {age} 歲",
+  tierAchieved: "目前已達標",
+  tierAgeFormat: "預估 {age} 歲",
+  tierHitRate: "{rate}% 路徑達標",
+  tierNotReached: "{age} 歲前未達",
+  tierProgress: "進度 {pct}%",
+  tableSummary: "展開逐年百分位數據表（可複製）",
+  colAge: "年齡",
+  colPhase: "階段",
+  colP10: "P10 保守",
+  colP50: "P50 中位",
+  colP90: "P90 樂觀",
+  colTarget: "目標線",
+  disclaimer: "僅供理財規劃教育與試算參考，不構成投資建議。模擬採對數常態年報酬與固定實質年支出提領。",
+  toastShared: "已複製分享連結（僅含 # 片段參數，不會上傳伺服器）。",
+  toastShareFail: "無法自動複製，請直接複製網址列。",
+  toastPng: "已下載模擬圖表 PNG。",
+  toastReroll: "已重新產生 1,000 組隨機路徑。",
+  toastLoadedHash: "已載入連結中的試算情境。",
+  toastBadStorage: "偵測到異常本機紀錄，已安全重設為預設值。",
+  errorBanner: "模擬計算時發生未預期錯誤。",
+  errorReload: "重設並重新載入",
+  helpHowTitle: "如何解讀扇形曲線",
+  helpHowBody: "本工具於瀏覽器端即時執行 **1,000 次蒙地卡羅隨機模擬**（對數常態報酬）。**P50** 為中位數結果，**P10** 代表運氣較差的後 10% 股災順序情境，**P90** 為較佳的前 10% 市場行情。",
+  helpFireTitle: "Lean / Regular / Fat / Coast 說明",
+  helpFireBody: "**Lean / Regular / Fat** 分別對應退休年支出的 **75% / 100% / 150%** 除以安全提領率（預設 **4%**）。**Coast FIRE** 代表**現在**只要擁有這筆資產，即使從此**不再存錢**，光靠複利也能在預計退休年齡達成 Regular FIRE。",
+  helpPrivacyTitle: "隱私與股災壓力測試",
+  helpPrivacyBody: "所有家庭資產數字皆 **100% 留在本機瀏覽器**，零上傳、零追蹤。按**分享**只會將參數放入網址 **# 片段**（瀏覽器不會將其傳送至伺服器）。可切換**初期股災 (−25%, −15%)** 來實測退休初期連續下跌的順序風險。",
+  helpShortcutsTitle: "操作小技巧與快捷鍵",
+  helpShortcutsBody: "按 **?** 開啟說明、**Esc** 關閉視窗、**Ctrl+S / ⌘S** 下載可離線永久保存的單檔 HTML。滑鼠懸停或手指拖曳圖表可檢視任一年齡的詳細數字。Beta 階段已完整翻譯**繁體中文**與**英文**，其餘語系財務詞彙暫以英文回退。"
+};
+
+const messages = {};
+for (const [code, base] of Object.entries(shellMessages)) {
+  messages[code] = {
+    ...base,
+    ...fireEn,
+    ...(code === 'zh-TW' ? fireZhTW : {})
+  };
+}
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Pure, deterministic-seeded Monte Carlo FIRE simulation engine.
+// Zero network access, zero DOM dependencies — safe to run in browser or Node tests.
+const FireEngine = (() => {
+  const CURRENCIES = {
+    TWD: { symbol: 'NT$', decimals: 0, wan: true, maxAssets: 100000000, maxSavings: 500000, maxExpense: 6000000, stepAssets: 100000, stepSavings: 5000, stepExpense: 30000 },
+    USD: { symbol: '$', decimals: 0, wan: false, maxAssets: 5000000, maxSavings: 25000, maxExpense: 300000, stepAssets: 10000, stepSavings: 250, stepExpense: 2000 },
+    EUR: { symbol: '€', decimals: 0, wan: false, maxAssets: 5000000, maxSavings: 25000, maxExpense: 300000, stepAssets: 10000, stepSavings: 250, stepExpense: 2000 },
+    JPY: { symbol: '¥', decimals: 0, wan: true, maxAssets: 500000000, maxSavings: 2000000, maxExpense: 30000000, stepAssets: 500000, stepSavings: 20000, stepExpense: 100000 }
+  };
+
+  const PRESETS = {
+    TWD: {
+      starter:  { currentAge: 28, retireAge: 55, lifeExpectancy: 90, currentAssets: 800000,  monthlySavings: 30000, expectedReturn: 7.5, volatility: 15, inflation: 2.5, annualExpense: 480000, swr: 4.0 },
+      balanced: { currentAge: 35, retireAge: 57, lifeExpectancy: 90, currentAssets: 3500000, monthlySavings: 50000, expectedReturn: 7.0, volatility: 15, inflation: 2.5, annualExpense: 720000, swr: 4.0 },
+      sprint:   { currentAge: 32, retireAge: 47, lifeExpectancy: 90, currentAssets: 5500000, monthlySavings: 100000, expectedReturn: 7.0, volatility: 15, inflation: 2.5, annualExpense: 960000, swr: 4.0 }
+    },
+    USD: {
+      starter:  { currentAge: 28, retireAge: 55, lifeExpectancy: 90, currentAssets: 50000,  monthlySavings: 1800, expectedReturn: 7.5, volatility: 15, inflation: 2.5, annualExpense: 36000, swr: 4.0 },
+      balanced: { currentAge: 35, retireAge: 57, lifeExpectancy: 90, currentAssets: 200000, monthlySavings: 2800, expectedReturn: 7.0, volatility: 15, inflation: 2.5, annualExpense: 48000, swr: 4.0 },
+      sprint:   { currentAge: 32, retireAge: 47, lifeExpectancy: 90, currentAssets: 350000, monthlySavings: 6000, expectedReturn: 7.0, volatility: 15, inflation: 2.5, annualExpense: 72000, swr: 4.0 }
+    },
+    EUR: {
+      starter:  { currentAge: 28, retireAge: 55, lifeExpectancy: 90, currentAssets: 45000,  monthlySavings: 1500, expectedReturn: 7.0, volatility: 15, inflation: 2.2, annualExpense: 30000, swr: 4.0 },
+      balanced: { currentAge: 35, retireAge: 56, lifeExpectancy: 90, currentAssets: 140000, monthlySavings: 2200, expectedReturn: 6.8, volatility: 15, inflation: 2.2, annualExpense: 42000, swr: 4.0 },
+      sprint:   { currentAge: 32, retireAge: 46, lifeExpectancy: 90, currentAssets: 280000, monthlySavings: 5200, expectedReturn: 6.8, volatility: 15, inflation: 2.2, annualExpense: 60000, swr: 4.0 }
+    },
+    JPY: {
+      starter:  { currentAge: 28, retireAge: 55, lifeExpectancy: 90, currentAssets: 5000000,  monthlySavings: 150000, expectedReturn: 6.5, volatility: 15, inflation: 2.0, annualExpense: 3000000, swr: 4.0 },
+      balanced: { currentAge: 35, retireAge: 56, lifeExpectancy: 90, currentAssets: 18000000, monthlySavings: 250000, expectedReturn: 6.5, volatility: 15, inflation: 2.0, annualExpense: 4200000, swr: 4.0 },
+      sprint:   { currentAge: 32, retireAge: 46, lifeExpectancy: 90, currentAssets: 35000000, monthlySavings: 550000, expectedReturn: 6.5, volatility: 15, inflation: 2.0, annualExpense: 5400000, swr: 4.0 }
+    }
+  };
+
+  const DEFAULT_SEED = 20261225;
+  const DEFAULT_TRIALS = 1000;
+
+  function clamp(num, min, max, fallback) {
+    const n = Number(num);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function defaultState(lang = 'en') {
+    const currency = lang === 'zh-TW' ? 'TWD' : lang === 'ja' ? 'JPY' : 'USD';
+    return {
+      currency,
+      ...PRESETS[currency].balanced,
+      sequenceShock: 'none', // 'none' | 'early-crash'
+      displayMode: 'real',   // 'real' | 'nominal'
+      seed: DEFAULT_SEED,
+      trials: DEFAULT_TRIALS
+    };
+  }
+
+  function sanitize(raw, fallback = defaultState('en')) {
+    const currency = CURRENCIES[raw?.currency] ? raw.currency : fallback.currency;
+    const currentAge = Math.round(clamp(raw?.currentAge, 18, 80, fallback.currentAge));
+    const lifeExpectancy = Math.round(clamp(raw?.lifeExpectancy, Math.max(currentAge + 5, 50), 105, Math.max(currentAge + 10, fallback.lifeExpectancy)));
+    const retireAge = Math.round(clamp(raw?.retireAge, currentAge, lifeExpectancy - 1, Math.min(lifeExpectancy - 1, Math.max(currentAge, fallback.retireAge))));
+    const currentAssets = clamp(raw?.currentAssets, 0, 1e10, fallback.currentAssets);
+    const monthlySavings = clamp(raw?.monthlySavings, 0, 1e8, fallback.monthlySavings);
+    const expectedReturn = clamp(raw?.expectedReturn, 0, 18, fallback.expectedReturn);
+    const volatility = clamp(raw?.volatility, 0, 40, fallback.volatility);
+    const inflation = clamp(raw?.inflation, 0, 12, fallback.inflation);
+    const annualExpense = clamp(raw?.annualExpense, 1, 1e9, fallback.annualExpense);
+    const swr = clamp(raw?.swr, 2, 8, fallback.swr);
+    const sequenceShock = raw?.sequenceShock === 'early-crash' ? 'early-crash' : 'none';
+    const displayMode = raw?.displayMode === 'nominal' ? 'nominal' : 'real';
+    const seed = Math.floor(clamp(raw?.seed, 1, 2147483646, fallback.seed));
+    const trials = Math.round(clamp(raw?.trials, 200, 3000, fallback.trials));
+    return {
+      currency, currentAge, retireAge, lifeExpectancy,
+      currentAssets, monthlySavings, expectedReturn, volatility,
+      inflation, annualExpense, swr, sequenceShock, displayMode, seed, trials
+    };
+  }
+
+  // Mulberry32 fast deterministic PRNG.
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function gaussianPair(rng) {
+    let u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    const r = Math.sqrt(-2.0 * Math.log(u));
+    return [r * Math.cos(2.0 * Math.PI * v), r * Math.sin(2.0 * Math.PI * v)];
+  }
+
+  function percentile(sorted, p) {
+    const n = sorted.length;
+    if (n === 0) return 0;
+    if (n === 1) return sorted[0];
+    const idx = p * (n - 1);
+    const lo = Math.floor(idx);
+    const hi = Math.ceil(idx);
+    if (lo === hi) return sorted[lo];
+    const w = idx - lo;
+    return sorted[lo] * (1 - w) + sorted[hi] * w;
+  }
+
+  // Deterministic expected growth helper (used for Coast FIRE and milestone projections).
+  function deterministicAgeToTarget(assets, annualSavings, realRate, target, currentAge, maxAge) {
+    if (assets >= target) return currentAge;
+    let bal = assets;
+    for (let y = 1; y <= maxAge - currentAge; y++) {
+      const prev = bal;
+      bal = bal * (1 + realRate) + annualSavings * (1 + realRate * 0.5);
+      if (bal >= target) {
+        const frac = bal > prev ? (target - prev) / (bal - prev) : 0;
+        return currentAge + y - 1 + Math.max(0, Math.min(1, frac));
+      }
+    }
+    return null;
+  }
+
+  function computeTargets(s) {
+    const swrDec = s.swr / 100;
+    const regular = s.annualExpense / swrDec;
+    const lean = (s.annualExpense * 0.75) / swrDec;
+    const fat = (s.annualExpense * 1.5) / swrDec;
+    const realRate = (1 + s.expectedReturn / 100) / (1 + s.inflation / 100) - 1;
+    const yearsToRetire = Math.max(0, s.retireAge - s.currentAge);
+    // Coast FIRE number needed today so compounding alone reaches Regular FIRE by retireAge.
+    const coast = realRate > -0.99 && yearsToRetire > 0
+      ? regular / Math.pow(1 + realRate, yearsToRetire)
+      : regular;
+    return { lean, regular, fat, coast, realRate, yearsToRetire };
+  }
+
+  function simulate(rawInput) {
+    const s = sanitize(rawInput);
+    const years = s.lifeExpectancy - s.currentAge;
+    const steps = years + 1;
+    const trials = s.trials;
+    const retireIdx = s.retireAge - s.currentAge;
+    const infl = s.inflation / 100;
+    const mu = s.expectedReturn / 100;
+    const sigma = s.volatility / 100;
+    const targets = computeTargets(s);
+
+    // Parameterize lognormal distribution matching entered arithmetic mean mu and std sigma.
+    const varRatio = (sigma * sigma) / Math.pow(1 + mu, 2);
+    const sigmaLog = varRatio > 0 ? Math.sqrt(Math.log(1 + varRatio)) : 0;
+    const muLog = Math.log(1 + mu) - 0.5 * sigmaLog * sigmaLog;
+
+    const annualSave = s.monthlySavings * 12;
+    const annualSpend = s.annualExpense;
+    const nominalScale = s.displayMode === 'nominal';
+
+    const rng = mulberry32(s.seed);
+    let spare = null;
+    function nextZ() {
+      if (spare !== null) {
+        const z = spare;
+        spare = null;
+        return z;
+      }
+      const [z1, z2] = gaussianPair(rng);
+      spare = z2;
+      return z1;
+    }
+
+    // Store balances by [year][trial] for fast percentile sorting.
+    const matrix = Array.from({ length: steps }, () => new Float64Array(trials));
+    const sampleCount = 10;
+    const samplePaths = Array.from({ length: sampleCount }, () => new Float64Array(steps));
+
+    let survivedCount = 0;
+    const depletionAges = [];
+    const hitAge = { lean: [], regular: [], fat: [], coast: [] };
+    // Track age when Coast FIRE is reached (comparing balance vs coast target discounted from retireAge).
+    const realFactorBase = Math.max(0.01, 1 + targets.realRate);
+    const coastCurve = new Float64Array(steps);
+    for (let y = 0; y < steps; y++) {
+      const rem = Math.max(0, retireIdx - y);
+      coastCurve[y] = targets.regular / Math.pow(realFactorBase, rem);
+    }
+
+    // Pre-check year 0 hits.
+    const hit0 = {
+      lean: s.currentAssets >= targets.lean,
+      regular: s.currentAssets >= targets.regular,
+      fat: s.currentAssets >= targets.fat,
+      coast: s.currentAssets >= coastCurve[0]
+    };
+
+    for (let k = 0; k < trials; k++) {
+      let realBal = s.currentAssets;
+      let alive = true;
+      let depletedAt = -1;
+      let reachedLean = hit0.lean;
+      let reachedReg = hit0.regular;
+      let reachedFat = hit0.fat;
+      let reachedCoast = hit0.coast;
+      if (reachedLean) hitAge.lean.push(s.currentAge);
+      if (reachedReg) hitAge.regular.push(s.currentAge);
+      if (reachedFat) hitAge.fat.push(s.currentAge);
+      if (reachedCoast) hitAge.coast.push(s.currentAge);
+
+      matrix[0][k] = realBal;
+      if (k < sampleCount) samplePaths[k][0] = realBal;
+
+      for (let y = 1; y < steps; y++) {
+        const age = s.currentAge + y;
+        const retired = y > retireIdx;
+        const inflPow = nominalScale ? Math.pow(1 + infl, y) : 1;
+
+        let nomRet;
+        if (s.sequenceShock === 'early-crash' && y === retireIdx + 1) {
+          nomRet = -0.25;
+        } else if (s.sequenceShock === 'early-crash' && y === retireIdx + 2) {
+          nomRet = -0.15;
+        } else {
+          const z = sigmaLog > 0 ? nextZ() : 0;
+          nomRet = Math.exp(muLog + sigmaLog * z) - 1;
+        }
+        const realFactor = (1 + nomRet) / (1 + infl);
+
+        if (realBal <= 0) {
+          realBal = 0;
+        } else if (retired) {
+          // Withdraw start-of-year spending in today's purchasing power, then compound remaining assets.
+          const afterWithdraw = realBal - annualSpend;
+          if (afterWithdraw <= 0) {
+            realBal = 0;
+            if (alive) {
+              alive = false;
+              depletedAt = age;
+            }
+          } else {
+            realBal = afterWithdraw * realFactor;
+          }
+        } else {
+          // Contribute mid-year equivalent: compound existing balance plus half-year return on annual savings.
+          realBal = realBal * realFactor + annualSave * Math.sqrt(Math.max(0.1, realFactor));
+        }
+
+        if (!Number.isFinite(realBal) || realBal < 0) realBal = 0;
+
+        // Track milestone hits in real dollars (always before/including lifeExpectancy).
+        if (!reachedLean && realBal >= targets.lean) { reachedLean = true; hitAge.lean.push(age); }
+        if (!reachedReg && realBal >= targets.regular) { reachedReg = true; hitAge.regular.push(age); }
+        if (!reachedFat && realBal >= targets.fat) { reachedFat = true; hitAge.fat.push(age); }
+        if (!reachedCoast && realBal >= coastCurve[y]) { reachedCoast = true; hitAge.coast.push(age); }
+
+        const displayBal = realBal * inflPow;
+        matrix[y][k] = displayBal;
+        if (k < sampleCount) samplePaths[k][y] = displayBal;
+      }
+
+      if (alive && realBal > 0) survivedCount++;
+      else depletionAges.push(depletedAt > 0 ? depletedAt : s.lifeExpectancy);
+    }
+
+    const ages = [];
+    const p10 = [], p25 = [], p50 = [], p75 = [], p90 = [];
+    const regularTargetSeries = [];
+    const leanTargetSeries = [];
+    const fatTargetSeries = [];
+    for (let y = 0; y < steps; y++) {
+      const col = matrix[y];
+      col.sort();
+      const inflPow = nominalScale ? Math.pow(1 + infl, y) : 1;
+      ages.push(s.currentAge + y);
+      p10.push(percentile(col, 0.10));
+      p25.push(percentile(col, 0.25));
+      p50.push(percentile(col, 0.50));
+      p75.push(percentile(col, 0.75));
+      p90.push(percentile(col, 0.90));
+      regularTargetSeries.push(targets.regular * inflPow);
+      leanTargetSeries.push(targets.lean * inflPow);
+      fatTargetSeries.push(targets.fat * inflPow);
+    }
+
+    // Also compute deterministic FIRE ages for pure accumulation (ignoring retirement stop) so users always see
+    // "At your current saving pace, Lean / Regular / Fat / Coast happens at age X".
+    const detAges = {
+      lean: deterministicAgeToTarget(s.currentAssets, annualSave, targets.realRate, targets.lean, s.currentAge, 105),
+      regular: deterministicAgeToTarget(s.currentAssets, annualSave, targets.realRate, targets.regular, s.currentAge, 105),
+      fat: deterministicAgeToTarget(s.currentAssets, annualSave, targets.realRate, targets.fat, s.currentAge, 105),
+      coast: (() => {
+        if (s.currentAssets >= targets.coast) return s.currentAge;
+        let bal = s.currentAssets;
+        for (let y = 1; y <= targets.yearsToRetire; y++) {
+          const prev = bal;
+          bal = bal * (1 + targets.realRate) + annualSave * (1 + targets.realRate * 0.5);
+          const needed = targets.regular / Math.pow(realFactorBase, Math.max(0, targets.yearsToRetire - y));
+          if (bal >= needed) {
+            const prevNeeded = targets.regular / Math.pow(realFactorBase, Math.max(0, targets.yearsToRetire - (y - 1)));
+            const denom = (bal - needed) - (prev - prevNeeded);
+            const frac = denom > 0 ? Math.max(0, Math.min(1, (prevNeeded - prev) / denom)) : 0;
+            return s.currentAge + y - 1 + frac;
+          }
+        }
+        return null;
+      })()
+    };
+
+    const stats = key => {
+      const arr = hitAge[key].slice().sort((a, b) => a - b);
+      return {
+        hitRate: (arr.length / trials) * 100,
+        medianHitAge: arr.length ? percentile(arr, 0.5) : null,
+        p25Age: arr.length ? percentile(arr, 0.25) : null,
+        p75Age: arr.length ? percentile(arr, 0.75) : null,
+        detAge: detAges[key],
+        target: targets[key],
+        progress: Math.min(100, targets[key] > 0 ? (s.currentAssets / targets[key]) * 100 : 100),
+        achieved: s.currentAssets >= targets[key]
+      };
+    };
+
+    depletionAges.sort((a, b) => a - b);
+    const p50AtRetire = p50[retireIdx] || 0;
+    const retireInflPow = nominalScale ? Math.pow(1 + infl, retireIdx) : 1;
+    const impliedWithdrawalRate = p50AtRetire > 0
+      ? ((annualSpend * retireInflPow) / p50AtRetire) * 100
+      : Infinity;
+
+    return {
+      input: s,
+      ages,
+      retireIdx,
+      p10, p25, p50, p75, p90,
+      samplePaths: samplePaths.map(arr => Array.from(arr)),
+      regularTargetSeries,
+      leanTargetSeries,
+      fatTargetSeries,
+      coastCurve: Array.from(coastCurve),
+      survivalRate: (survivedCount / trials) * 100,
+      medianDepletionAge: depletionAges.length ? percentile(depletionAges, 0.5) : null,
+      p50AtRetire,
+      p10End: p10[steps - 1],
+      p50End: p50[steps - 1],
+      p90End: p90[steps - 1],
+      impliedWithdrawalRate,
+      realReturnPct: targets.realRate * 100,
+      tiers: {
+        lean: stats('lean'),
+        regular: stats('regular'),
+        fat: stats('fat'),
+        coast: stats('coast')
+      }
+    };
+  }
+
+  function formatCompact(value, currency, lang) {
+    const meta = CURRENCIES[currency] || CURRENCIES.USD;
+    const sign = value < 0 ? '−' : '';
+    const abs = Math.abs(value);
+    const isZh = lang === 'zh-TW' || lang === 'zh-CN';
+    const isJa = lang === 'ja';
+    if (meta.wan && (isZh || isJa)) {
+      if (abs >= 1e8) return `${sign}${meta.symbol}${(abs / 1e8).toFixed(abs >= 1e9 ? 1 : 2)}${isJa ? '億' : '億'}`;
+      if (abs >= 1e4) {
+        const w = abs / 1e4;
+        return `${sign}${meta.symbol}${w >= 1000 ? Math.round(w).toLocaleString('en-US') : w >= 100 ? Math.round(w) : w.toFixed(1).replace(/\.0$/, '')}${isJa ? '万' : '萬'}`;
+      }
+      return `${sign}${meta.symbol}${Math.round(abs).toLocaleString('en-US')}`;
+    }
+    if (abs >= 1e9) return `${sign}${meta.symbol}${(abs / 1e9).toFixed(2)}B`;
+    if (abs >= 1e6) return `${sign}${meta.symbol}${(abs / 1e6).toFixed(abs >= 1e7 ? 1 : 2)}M`;
+    if (abs >= 1e3) return `${sign}${meta.symbol}${(abs / 1e3).toFixed(abs >= 1e5 ? 0 : 1).replace(/\.0$/, '')}K`;
+    return `${sign}${meta.symbol}${Math.round(abs).toLocaleString('en-US')}`;
+  }
+
+  function formatExact(value, currency) {
+    const meta = CURRENCIES[currency] || CURRENCIES.USD;
+    const sign = value < 0 ? '−' : '';
+    return `${sign}${meta.symbol}${Math.round(Math.abs(value)).toLocaleString('en-US')}`;
+  }
+
+  function encodeHash(s) {
+    const params = new URLSearchParams();
+    params.set('cur', s.currency);
+    params.set('age', String(s.currentAge));
+    params.set('ret', String(s.retireAge));
+    params.set('end', String(s.lifeExpectancy));
+    params.set('ast', String(Math.round(s.currentAssets)));
+    params.set('sav', String(Math.round(s.monthlySavings)));
+    params.set('rtn', String(s.expectedReturn));
+    params.set('vol', String(s.volatility));
+    params.set('inf', String(s.inflation));
+    params.set('exp', String(Math.round(s.annualExpense)));
+    params.set('swr', String(s.swr));
+    if (s.sequenceShock === 'early-crash') params.set('shk', 'crash');
+    if (s.displayMode === 'nominal') params.set('mode', 'nom');
+    return '#' + params.toString();
+  }
+
+  function decodeHash(hash, fallback) {
+    if (!hash || hash.length < 2) return null;
+    const params = new URLSearchParams(hash.replace(/^#/, ''));
+    const hasAny = ['cur', 'age', 'ret', 'ast', 'sav', 'exp', 'swr'].some(k => params.has(k));
+    if (!hasAny) return null;
+    const raw = { ...fallback };
+    if (params.has('cur')) raw.currency = params.get('cur');
+    if (params.has('age')) raw.currentAge = Number(params.get('age'));
+    if (params.has('ret')) raw.retireAge = Number(params.get('ret'));
+    if (params.has('end')) raw.lifeExpectancy = Number(params.get('end'));
+    if (params.has('ast')) raw.currentAssets = Number(params.get('ast'));
+    if (params.has('sav')) raw.monthlySavings = Number(params.get('sav'));
+    if (params.has('rtn')) raw.expectedReturn = Number(params.get('rtn'));
+    if (params.has('vol')) raw.volatility = Number(params.get('vol'));
+    if (params.has('inf')) raw.inflation = Number(params.get('inf'));
+    if (params.has('exp')) raw.annualExpense = Number(params.get('exp'));
+    if (params.has('swr')) raw.swr = Number(params.get('swr'));
+    if (params.has('shk')) raw.sequenceShock = params.get('shk') === 'crash' ? 'early-crash' : 'none';
+    if (params.has('mode')) raw.displayMode = params.get('mode') === 'nom' ? 'nominal' : 'real';
+    return sanitize(raw, fallback);
+  }
+
+  return {
+    CURRENCIES, PRESETS, DEFAULT_SEED, DEFAULT_TRIALS,
+    defaultState, sanitize, computeTargets, simulate,
+    formatCompact, formatExact, encodeHash, decodeHash,
+    mulberry32, percentile
+  };
+})();
+
+if (typeof module !== 'undefined') module.exports = FireEngine;
+</script>
+<script>
+'use strict';
+
+// HiDPI Canvas fan chart renderer for Monte Carlo percentiles (P10 / P25 / P50 / P75 / P90).
+const FireChart = (() => {
+  function niceMax(val) {
+    if (!(val > 0)) return 100;
+    const exp = Math.pow(10, Math.floor(Math.log10(val)));
+    const f = val / exp;
+    const nice = f <= 1 ? 1 : f <= 1.2 ? 1.2 : f <= 1.5 ? 1.5 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 3 ? 3 : f <= 4 ? 4 : f <= 5 ? 5 : f <= 6 ? 6 : f <= 8 ? 8 : 10;
+    return nice * exp;
+  }
+
+  function createChart(canvas, tooltip) {
+    let lastResult = null;
+    let lastLabels = null;
+    let lastLang = 'en';
+    let hoverIdx = null;
+    let layout = null;
+
+    function draw(result, labels, lang, activeIdx = null) {
+      if (!canvas || !result) return;
+      lastResult = result;
+      lastLabels = labels;
+      lastLang = lang;
+      hoverIdx = activeIdx;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(260, Math.floor(rect.width));
+      const height = Math.max(220, Math.floor(rect.height));
+
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const compact = width < 480;
+      const pad = {
+        top: 26,
+        right: compact ? 14 : 22,
+        bottom: 34,
+        left: compact ? 72 : 84
+      };
+      const plotW = Math.max(10, width - pad.left - pad.right);
+      const plotH = Math.max(10, height - pad.top - pad.bottom);
+
+      const n = result.ages.length;
+      const maxTarget = Math.max(...result.regularTargetSeries);
+      // Cap extreme outlier P90 scaling mildly only if needed? No, keep honest P90 + target line visible!
+      const rawMax = Math.max(maxTarget * 1.12, ...result.p90, 1);
+      const yMax = niceMax(rawMax);
+      const xOf = i => pad.left + (n > 1 ? (i / (n - 1)) * plotW : 0);
+      const yOf = v => pad.top + plotH - Math.max(0, Math.min(1, v / yMax)) * plotH;
+
+      layout = { pad, plotW, plotH, n, yMax, width, height };
+
+      // Background subtle retirement phase shading.
+      const rx = xOf(result.retireIdx);
+      ctx.fillStyle = '#f5f3ec';
+      ctx.fillRect(rx, pad.top, pad.left + plotW - rx, plotH);
+
+      // Horizontal grid lines + Y-axis labels.
+      const ticks = 4;
+      ctx.font = `${compact ? 10.5 : 12}px system-ui, -apple-system, sans-serif`;
+      ctx.textBaseline = 'middle';
+      for (let t = 0; t <= ticks; t++) {
+        const val = (yMax / ticks) * t;
+        const y = yOf(val);
+        ctx.strokeStyle = t === 0 ? '#cbc8bc' : '#e8e5da';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#5a665d';
+        ctx.textAlign = 'right';
+        ctx.fillText(FireEngine.formatCompact(val, result.input.currency, lang), pad.left - 7, y);
+      }
+
+      // X-axis age labels.
+      const maxTicks = compact ? 5 : 8;
+      const ageSpan = result.ages[n - 1] - result.ages[0];
+      const ageStep = ageSpan <= 20 ? 5 : ageSpan <= 45 ? 5 : 10;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      let lastX = -999;
+      for (let i = 0; i < n; i++) {
+        const age = result.ages[i];
+        const isEdge = i === 0 || i === n - 1;
+        const isMajor = age % ageStep === 0;
+        const x = xOf(i);
+        if ((isEdge || isMajor) && x - lastX >= Math.max(36, plotW / (maxTicks + 1))) {
+          ctx.fillStyle = '#5a665d';
+          ctx.fillText(String(age), x, pad.top + plotH + 10);
+          lastX = x;
+        }
+      }
+
+      // Faint sample Monte Carlo trajectories inside plot bounds.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.left, pad.top, plotW, plotH);
+      ctx.clip();
+
+      ctx.strokeStyle = 'rgba(45, 90, 70, 0.09)';
+      ctx.lineWidth = 1;
+      for (const path of result.samplePaths) {
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const x = xOf(i), y = yOf(path[i]);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // P10–P90 outer fan band.
+      ctx.fillStyle = 'rgba(45, 90, 70, 0.12)';
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const x = xOf(i), y = yOf(result.p90[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      for (let i = n - 1; i >= 0; i--) {
+        ctx.lineTo(xOf(i), yOf(result.p10[i]));
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // P25–P75 inner interquartile fan band.
+      ctx.fillStyle = 'rgba(45, 90, 70, 0.18)';
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const x = xOf(i), y = yOf(result.p75[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      for (let i = n - 1; i >= 0; i--) {
+        ctx.lineTo(xOf(i), yOf(result.p25[i]));
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      // Regular FIRE Target dashed line.
+      ctx.save();
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = '#b46924';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const x = xOf(i), y = yOf(result.regularTargetSeries[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // P90 optimistic curve (thin).
+      ctx.strokeStyle = 'rgba(45, 90, 70, 0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const x = xOf(i), y = yOf(result.p90[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // P10 downside curve (dashed terracotta).
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#b4423b';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const x = xOf(i), y = yOf(result.p10[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // P50 median bold line.
+      ctx.strokeStyle = '#2d5a46';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const x = xOf(i), y = yOf(result.p50[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Early-crash marker shading (first 2 years of retirement) when shock is active.
+      if (result.input.sequenceShock === 'early-crash' && result.retireIdx + 2 < n) {
+        const x1 = xOf(result.retireIdx);
+        const x2 = xOf(result.retireIdx + 2);
+        ctx.fillStyle = 'rgba(180, 66, 59, 0.12)';
+        ctx.fillRect(x1, pad.top, Math.max(4, x2 - x1), plotH);
+      }
+
+      ctx.restore();
+
+      // Vertical retirement marker line + clean top label.
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = '#6c756d';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(rx, pad.top);
+      ctx.lineTo(rx, pad.top + plotH);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = `600 ${compact ? 11 : 12}px system-ui, -apple-system, sans-serif`;
+      ctx.fillStyle = '#2c382f';
+      ctx.textBaseline = 'bottom';
+      const retLabel = `${labels.retireShort} ${result.input.retireAge}`;
+      ctx.textAlign = rx > pad.left + plotW - 60 ? 'right' : rx < pad.left + 50 ? 'left' : 'center';
+      ctx.fillText(retLabel, rx, pad.top - 7);
+
+      // FIRE target label placed neatly on the right or left.
+      const endTargetY = yOf(result.regularTargetSeries[0]);
+      if (endTargetY > pad.top + 14 && endTargetY < pad.top + plotH - 10) {
+        ctx.font = `600 11px system-ui, -apple-system, sans-serif`;
+        ctx.fillStyle = '#9b5819';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(
+          `FIRE ${FireEngine.formatCompact(result.regularTargetSeries[0], result.input.currency, lang)}`,
+          pad.left + 6,
+          endTargetY - 4
+        );
+      }
+
+      // Active hover crosshair + dots.
+      if (activeIdx !== null && activeIdx >= 0 && activeIdx < n) {
+        const hx = xOf(activeIdx);
+        ctx.strokeStyle = '#2c382f66';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(hx, pad.top);
+        ctx.lineTo(hx, pad.top + plotH);
+        ctx.stroke();
+
+        const points = [
+          [result.p90[activeIdx], '#508069'],
+          [result.p50[activeIdx], '#2d5a46'],
+          [result.p10[activeIdx], '#b4423b']
+        ];
+        for (const [val, color] of points) {
+          ctx.fillStyle = color;
+          ctx.strokeStyle = '#fffef9';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(hx, yOf(val), 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    }
+
+    function updateTooltip(clientX, clientY) {
+      if (!lastResult || !layout || !tooltip) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      if (x < layout.pad.left - 8 || x > layout.pad.left + layout.plotW + 8) {
+        clearHover();
+        return;
+      }
+      const ratio = Math.max(0, Math.min(1, (x - layout.pad.left) / layout.plotW));
+      const idx = Math.round(ratio * (layout.n - 1));
+      if (idx !== hoverIdx) draw(lastResult, lastLabels, lastLang, idx);
+
+      const age = lastResult.ages[idx];
+      const cur = lastResult.input.currency;
+      const fmt = v => FireEngine.formatCompact(v, cur, lastLang);
+      const isRet = idx >= lastResult.retireIdx;
+      const status = isRet ? lastLabels.phaseDrawdown : lastLabels.phaseAccum;
+
+      tooltip.replaceChildren();
+      const head = document.createElement('div');
+      head.className = 'tip-head';
+      head.textContent = `${lastLabels.ageLabel} ${age} · ${status}`;
+      tooltip.append(head);
+
+      const rows = [
+        ['P90', fmt(lastResult.p90[idx]), 'p90'],
+        ['P50', fmt(lastResult.p50[idx]), 'p50'],
+        ['P10', fmt(lastResult.p10[idx]), 'p10'],
+        [lastLabels.targetShort, fmt(lastResult.regularTargetSeries[idx]), 'tgt']
+      ];
+      for (const [k, v, cls] of rows) {
+        const line = document.createElement('div');
+        line.className = 'tip-row ' + cls;
+        const ks = document.createElement('span');
+        ks.textContent = k;
+        const vs = document.createElement('strong');
+        vs.textContent = v;
+        line.append(ks, vs);
+        tooltip.append(line);
+      }
+
+      tooltip.hidden = false;
+      const tipW = tooltip.offsetWidth || 168;
+      const leftPos = x + 14 + tipW > rect.width ? Math.max(8, x - tipW - 14) : x + 14;
+      const topPos = Math.max(8, Math.min(rect.height - (tooltip.offsetHeight || 110) - 8, (clientY - rect.top) * 0.25 + 12));
+      tooltip.style.left = leftPos + 'px';
+      tooltip.style.top = topPos + 'px';
+    }
+
+    function clearHover() {
+      if (tooltip) tooltip.hidden = true;
+      if (hoverIdx !== null && lastResult) {
+        draw(lastResult, lastLabels, lastLang, null);
+      }
+    }
+
+    canvas.addEventListener('pointermove', e => updateTooltip(e.clientX, e.clientY));
+    canvas.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse') updateTooltip(e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointerleave', clearHover);
+
+    function exportPNG(filename) {
+      if (!lastResult) return false;
+      // Render onto a white-cream export canvas with title & legend footer for crisp sharing.
+      const out = document.createElement('canvas');
+      const w = 1200, h = 680;
+      out.width = w;
+      out.height = h;
+      const c = out.getContext('2d');
+      c.fillStyle = '#fffef9';
+      c.fillRect(0, 0, w, h);
+
+      c.fillStyle = '#222e27';
+      c.font = '700 28px system-ui, -apple-system, sans-serif';
+      c.fillText(lastLabels.exportTitle, 44, 52);
+
+      c.fillStyle = '#5a665d';
+      c.font = '400 17px system-ui, -apple-system, sans-serif';
+      c.fillText(lastLabels.exportSubtitle, 44, 82);
+
+      // Draw current chart scaled nicely.
+      c.drawImage(canvas, 32, 108, w - 64, h - 178);
+
+      c.strokeStyle = '#e2e0d5';
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(44, h - 54);
+      c.lineTo(w - 44, h - 54);
+      c.stroke();
+
+      c.fillStyle = '#5a665d';
+      c.font = '400 14px system-ui, -apple-system, sans-serif';
+      c.fillText(lastLabels.exportFooter, 44, h - 26);
+
+      const url = out.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.setAttribute('href', url);
+      a.setAttribute('download', filename || 'fire-planner-simulation.png');
+      a.click();
+      return true;
+    }
+
+    return { draw, exportPNG, clearHover };
+  }
+
+  return { createChart };
+})();
+</script>
+<script>
+'use strict';
+
+(() => {
+  const el = id => document.getElementById(id);
+  const langKey = 'fire-planner.language';
+  const stateKey = 'fire-planner.state';
+  const SCHEMA_VERSION = 1;
+
+  const language = el('language');
+  const dialog = document.querySelector('dialog');
+  const toastEl = el('toast');
+  const toastText = el('toastText');
+  const toastUndo = el('toastUndo');
+  let toastTimer = null;
+  let undoSnapshot = null;
+
+  // Global error fallback so users never face a blank screen.
+  function showErrorBar() {
+    const bar = el('errorBar');
+    if (bar) bar.hidden = false;
+  }
+  window.addEventListener('error', showErrorBar);
+  window.addEventListener('unhandledrejection', showErrorBar);
+  el('errorReload').onclick = () => {
+    try { localStorage.removeItem(stateKey); } catch {}
+    el('errorBar').hidden = true;
+    activePreset = 'balanced';
+    state = FireEngine.defaultState(currentLang());
+    saveState();
+    syncInputsFromState();
+    render();
+  };
+
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem(langKey)); } catch {}
+
+  el('version').textContent = RELEASE;
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    language.add(new Option(text.name, code));
+  }
+
+  function currentLang() {
+    return choice || detectLanguage(navigator.languages, navigator.language);
+  }
+
+  function t(key, vars) {
+    const code = currentLang();
+    let str = messages[code]?.[key] ?? messages.en[key] ?? key;
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) {
+        str = str.replaceAll('{' + k + '}', String(v));
+      }
+    }
+    return str;
+  }
+
+  // Safely render **bold** emphasis segments without raw innerHTML injection.
+  function setRichText(node, text) {
+    if (!node) return;
+    node.replaceChildren();
+    const parts = String(text).split(/\*\*(.+?)\*\*/g);
+    for (let i = 0; i < parts.length; i++) {
+      if (!parts[i]) continue;
+      if (i % 2 === 1) {
+        const b = document.createElement('strong');
+        b.textContent = parts[i];
+        node.append(b);
+      } else {
+        node.append(document.createTextNode(parts[i]));
+      }
+    }
+  }
+
+  function showToast(msg, { undo = false, duration = 2200 } = {}) {
+    if (toastTimer) clearTimeout(toastTimer);
+    toastText.textContent = msg;
+    toastUndo.hidden = !undo;
+    toastEl.hidden = false;
+    toastTimer = setTimeout(() => {
+      toastEl.hidden = true;
+      undoSnapshot = null;
+    }, undo ? 5000 : duration);
+  }
+
+  toastUndo.onclick = () => {
+    if (!undoSnapshot) return;
+    state = FireEngine.sanitize(undoSnapshot);
+    undoSnapshot = null;
+    toastEl.hidden = true;
+    activePreset = null;
+    saveState();
+    syncInputsFromState();
+    render();
+  };
+
+  function loadInitialState() {
+    const base = FireEngine.defaultState(currentLang());
+    // 1. Check URL #fragment scenario first (one-time scenario load).
+    const fromHash = FireEngine.decodeHash(location.hash, base);
+    if (fromHash) {
+      return { state: fromHash, source: 'hash' };
+    }
+    // 2. Check saved browser state with schemaVersion guard.
+    try {
+      const raw = localStorage.getItem(stateKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.schemaVersion === SCHEMA_VERSION && parsed.data && typeof parsed.data === 'object') {
+          return { state: FireEngine.sanitize(parsed.data, base), source: 'storage' };
+        }
+        return { state: base, source: 'corrupt' };
+      }
+    } catch {
+      return { state: base, source: 'corrupt' };
+    }
+    return { state: base, source: 'default' };
+  }
+
+  const init = loadInitialState();
+  let state = init.state;
+  let activePreset = init.source === 'default' ? 'balanced' : null;
+  let lastResult = null;
+  let rafId = null;
+
+  function saveState() {
+    try {
+      localStorage.setItem(stateKey, JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
+        data: state
+      }));
+    } catch {}
+  }
+
+  function updateRangeBounds() {
+    const meta = FireEngine.CURRENCIES[state.currency] || FireEngine.CURRENCIES.USD;
+    const assetsR = el('currentAssetsRange');
+    const saveR = el('monthlySavingsRange');
+    const expR = el('annualExpenseRange');
+
+    assetsR.max = String(Math.max(meta.maxAssets, state.currentAssets));
+    assetsR.step = String(meta.stepAssets);
+    saveR.max = String(Math.max(meta.maxSavings, state.monthlySavings));
+    saveR.step = String(meta.stepSavings);
+    expR.max = String(Math.max(meta.maxExpense, state.annualExpense));
+    expR.step = String(meta.stepExpense);
+  }
+
+  function syncInputsFromState() {
+    updateRangeBounds();
+    el('currency').value = state.currency;
+    el('currentAge').value = String(state.currentAge);
+    el('retireAge').value = String(state.retireAge);
+    el('lifeExpectancy').value = String(state.lifeExpectancy);
+    el('currentAssets').value = String(Math.round(state.currentAssets));
+    el('currentAssetsRange').value = String(Math.round(state.currentAssets));
+    el('monthlySavings').value = String(Math.round(state.monthlySavings));
+    el('monthlySavingsRange').value = String(Math.round(state.monthlySavings));
+    el('annualExpense').value = String(Math.round(state.annualExpense));
+    el('annualExpenseRange').value = String(Math.round(state.annualExpense));
+    el('swr').value = String(state.swr);
+    el('expectedReturn').value = String(state.expectedReturn);
+    el('inflation').value = String(state.inflation);
+    el('volatility').value = String(state.volatility);
+
+    el('swrOut').textContent = state.swr.toFixed(1) + '%';
+    el('returnOut').textContent = state.expectedReturn.toFixed(state.expectedReturn % 1 === 0 ? 1 : 2) + '%';
+    el('inflationOut').textContent = state.inflation.toFixed(1) + '%';
+    el('volatilityOut').textContent = Math.round(state.volatility) + '%';
+
+    el('shockNone').classList.toggle('active', state.sequenceShock === 'none');
+    el('shockCrash').classList.toggle('active', state.sequenceShock === 'early-crash');
+    el('modeReal').classList.toggle('active', state.displayMode === 'real');
+    el('modeNominal').classList.toggle('active', state.displayMode === 'nominal');
+
+    for (const chip of document.querySelectorAll('.chip[data-preset]')) {
+      chip.classList.toggle('active', chip.dataset.preset === activePreset);
+    }
+  }
+
+  const chart = FireChart.createChart(el('fanCanvas'), el('chartTooltip'));
+
+  function formatAge(age, lang) {
+    if (age === null || age === undefined || !Number.isFinite(age)) {
+      return t('tierNotReached', { age: state.lifeExpectancy });
+    }
+    const rounded = Math.round(age * 10) / 10;
+    const disp = rounded % 1 === 0 ? String(rounded) : rounded.toFixed(1);
+    return t('tierAgeFormat', { age: disp });
+  }
+
+  function renderTable(res, lang) {
+    const body = el('tableBody');
+    body.replaceChildren();
+    const cur = state.currency;
+    const fmt = v => FireEngine.formatCompact(v, cur, lang);
+
+    for (let i = 0; i < res.ages.length; i++) {
+      const age = res.ages[i];
+      const show = i === 0 || i === res.retireIdx || i === res.ages.length - 1 || age % 5 === 0;
+      if (!show) continue;
+      const tr = document.createElement('tr');
+      const cells = [
+        String(age),
+        i >= res.retireIdx ? t('phaseDrawdown') : t('phaseAccum'),
+        fmt(res.p10[i]),
+        fmt(res.p50[i]),
+        fmt(res.p90[i]),
+        fmt(res.regularTargetSeries[i])
+      ];
+      for (const txt of cells) {
+        const td = document.createElement('td');
+        td.textContent = txt;
+        tr.append(td);
+      }
+      body.append(tr);
+    }
+  }
+
+  function renderTiers(res, lang) {
+    const grid = el('tierGrid');
+    grid.replaceChildren();
+    const cur = state.currency;
+    const fmt = v => FireEngine.formatCompact(v, cur, lang);
+    const defs = [
+      ['lean', t('tierLeanName'), t('tierLeanDesc')],
+      ['regular', t('tierRegularName'), t('tierRegularDesc')],
+      ['fat', t('tierFatName'), t('tierFatDesc')],
+      ['coast', t('tierCoastName'), t('tierCoastDesc', { age: state.retireAge })]
+    ];
+
+    for (const [key, title, desc] of defs) {
+      const d = res.tiers[key];
+      const card = document.createElement('article');
+      card.className = 'tier-card ' + key;
+
+      const name = document.createElement('div');
+      name.className = 'tier-name';
+      name.textContent = title;
+
+      const sub = document.createElement('div');
+      sub.className = 'tier-desc';
+      sub.textContent = desc;
+
+      const target = document.createElement('div');
+      target.className = 'tier-target';
+      target.textContent = fmt(d.target);
+
+      const ageEl = document.createElement('div');
+      ageEl.className = 'tier-age' + (d.achieved ? ' done' : '');
+      if (d.achieved) {
+        ageEl.textContent = t('tierAchieved');
+      } else {
+        ageEl.textContent = formatAge(d.medianHitAge ?? d.detAge, lang);
+      }
+
+      const track = document.createElement('div');
+      track.className = 'progress-track';
+      const fill = document.createElement('div');
+      fill.className = 'progress-fill';
+      fill.style.width = `${Math.max(2, Math.min(100, d.progress)).toFixed(1)}%`;
+      track.append(fill);
+
+      const meta = document.createElement('div');
+      meta.className = 'tier-meta';
+      const left = document.createElement('span');
+      left.textContent = t('tierProgress', { pct: Math.round(d.progress) });
+      const right = document.createElement('span');
+      right.textContent = t('tierHitRate', { rate: Math.round(d.hitRate) });
+      meta.append(left, right);
+
+      card.append(name, sub, target, ageEl, track, meta);
+      grid.append(card);
+    }
+  }
+
+  function render() {
+    const lang = currentLang();
+    const res = FireEngine.simulate(state);
+    lastResult = res;
+    const cur = state.currency;
+    const fmt = v => FireEngine.formatCompact(v, cur, lang);
+
+    // Input compact hints
+    el('currentAssetsHint').textContent = fmt(state.currentAssets);
+    const perMonth = lang === 'zh-TW' || lang === 'zh-CN' ? '/月' : '/mo';
+    el('monthlySavingsHint').textContent = fmt(state.monthlySavings) + perMonth;
+    el('annualExpenseHint').textContent = fmt(state.annualExpense / 12) + perMonth;
+    el('realReturnVal').textContent = res.realReturnPct.toFixed(1) + '%';
+
+    // KPIs
+    const surv = res.survivalRate;
+    const survCard = el('kpiSurvivalCard');
+    survCard.classList.remove('good', 'warn', 'risk');
+    survCard.classList.add(surv >= 90 ? 'good' : surv >= 75 ? 'warn' : 'risk');
+    el('kpiSurvival').textContent = `${surv.toFixed(1)}%`;
+    el('kpiSurvivalSub').textContent = surv < 99.5 && res.medianDepletionAge
+      ? t('kpiSurvivalWarn', { age: Math.round(res.medianDepletionAge) })
+      : t('kpiSurvivalHint', { age: state.lifeExpectancy });
+
+    el('kpiTarget').textContent = fmt(res.tiers.regular.target);
+    el('kpiTargetSub').textContent = t('kpiTargetHint', {
+      swr: state.swr.toFixed(1),
+      monthly: fmt(state.annualExpense / 12)
+    });
+
+    el('kpiAtRetire').textContent = fmt(res.p50AtRetire);
+    const wrStr = Number.isFinite(res.impliedWithdrawalRate)
+      ? res.impliedWithdrawalRate.toFixed(1)
+      : '∞';
+    el('kpiAtRetireSub').textContent = t('kpiAtRetireHint', { wr: wrStr });
+
+    el('kpiEndLabel').textContent = t('kpiEndMedianLabel', { age: state.lifeExpectancy });
+    el('kpiEnd').textContent = fmt(res.p50End);
+    el('kpiEndSub').textContent = t('kpiEndBandHint', {
+      p10: fmt(res.p10End),
+      p90: fmt(res.p90End)
+    });
+
+    el('tiersSub').textContent = t('tiersSubtitle', { real: res.realReturnPct.toFixed(1) });
+
+    // Disable "Use P50 FIRE age" button if no valid target hit age.
+    const fireAgeBtn = el('useFireAgeBtn');
+    const sug = res.tiers.regular.detAge;
+    fireAgeBtn.disabled = !(Number.isFinite(sug) && Math.round(sug) < state.lifeExpectancy);
+
+    chart.draw(res, {
+      retireShort: t('retireShort'),
+      ageLabel: t('ageLabel'),
+      phaseAccum: t('phaseAccum'),
+      phaseDrawdown: t('phaseDrawdown'),
+      targetShort: t('targetShort'),
+      exportTitle: `${t('appName')} · ${t('chartTitle')}`,
+      exportSubtitle: `${t('kpiSurvivalLabel')}: ${surv.toFixed(1)}% · ${t('kpiTargetLabel')}: ${fmt(res.tiers.regular.target)} · ${t('retireShort')}: ${state.retireAge} → ${state.lifeExpectancy}`,
+      exportFooter: `${t('privacyBadge')} · ${RELEASE} · Beta by TaiOne`
+    }, lang);
+
+    renderTiers(res, lang);
+    renderTable(res, lang);
+  }
+
+  function scheduleRender() {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => {
+      rafId = null;
+      render();
+    });
+  }
+
+  function applyPatch(patch, { syncAll = false, fromPreset = false } = {}) {
+    if (!fromPreset) activePreset = null;
+    state = FireEngine.sanitize({ ...state, ...patch }, state);
+    saveState();
+    if (syncAll) syncInputsFromState();
+    else {
+      el('swrOut').textContent = state.swr.toFixed(1) + '%';
+      el('returnOut').textContent = state.expectedReturn.toFixed(state.expectedReturn % 1 === 0 ? 1 : 2) + '%';
+      el('inflationOut').textContent = state.inflation.toFixed(1) + '%';
+      el('volatilityOut').textContent = Math.round(state.volatility) + '%';
+      for (const chip of document.querySelectorAll('.chip[data-preset]')) {
+        chip.classList.toggle('active', chip.dataset.preset === activePreset);
+      }
+    }
+    scheduleRender();
+  }
+
+  function translate() {
+    const code = currentLang();
+    const words = messages[code];
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = words.appName;
+    language.options[0].textContent = words.auto;
+    language.value = choice || 'auto';
+    el('language').setAttribute('aria-label', words.language);
+    el('help').setAttribute('aria-label', words.help);
+    el('close').setAttribute('aria-label', words.close);
+    el('shareBtn').setAttribute('aria-label', words.shareAria);
+    const moreApps = el('moreAppsLink');
+    if (moreApps) moreApps.setAttribute('aria-label', words.otherAppsAria);
+
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const k = node.dataset.text;
+      if (words[k]) node.textContent = words[k];
+    }
+    setRichText(el('helpHowBody'), words.helpHowBody);
+    setRichText(el('helpFireBody'), words.helpFireBody);
+    setRichText(el('helpPrivacyBody'), words.helpPrivacyBody);
+    setRichText(el('helpShortcutsBody'), words.helpShortcutsBody);
+    syncInputsFromState();
+    render();
+  }
+
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem(langKey, choice);
+      else localStorage.removeItem(langKey);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+
+  window.addEventListener('languagechange', () => {
+    if (!choice) translate();
+  });
+
+  // Bind numeric + range pairs.
+  function bindMoneyPair(numId, rangeId, key) {
+    const numEl = el(numId);
+    const rangeEl = el(rangeId);
+    numEl.addEventListener('input', () => {
+      const v = Number(numEl.value);
+      if (!Number.isFinite(v) || v < 0) return;
+      if (v > Number(rangeEl.max)) rangeEl.max = String(v);
+      rangeEl.value = String(v);
+      applyPatch({ [key]: v });
+    });
+    rangeEl.addEventListener('input', () => {
+      const v = Number(rangeEl.value);
+      numEl.value = String(v);
+      applyPatch({ [key]: v });
+    });
+  }
+  bindMoneyPair('currentAssets', 'currentAssetsRange', 'currentAssets');
+  bindMoneyPair('monthlySavings', 'monthlySavingsRange', 'monthlySavings');
+  bindMoneyPair('annualExpense', 'annualExpenseRange', 'annualExpense');
+
+  for (const ageKey of ['currentAge', 'retireAge', 'lifeExpectancy']) {
+    const input = el(ageKey);
+    input.addEventListener('change', () => {
+      applyPatch({ [ageKey]: Number(input.value) }, { syncAll: true });
+    });
+  }
+
+  for (const rateKey of ['swr', 'expectedReturn', 'inflation', 'volatility']) {
+    el(rateKey).addEventListener('input', e => {
+      applyPatch({ [rateKey]: Number(e.target.value) });
+    });
+  }
+
+  el('currency').addEventListener('change', e => {
+    const nextCur = e.target.value;
+    if (!FireEngine.CURRENCIES[nextCur]) return;
+    // Apply balanced preset for the selected currency if user clicks a preset or swaps currency cleanly.
+    const presetKey = activePreset || 'balanced';
+    activePreset = presetKey;
+    applyPatch({ currency: nextCur, ...FireEngine.PRESETS[nextCur][presetKey] }, { syncAll: true, fromPreset: true });
+  });
+
+  for (const chip of document.querySelectorAll('.chip[data-preset]')) {
+    chip.onclick = () => {
+      const p = chip.dataset.preset;
+      const preset = FireEngine.PRESETS[state.currency]?.[p];
+      if (!preset) return;
+      activePreset = p;
+      applyPatch({ ...preset }, { syncAll: true, fromPreset: true });
+    };
+  }
+
+  el('shockNone').onclick = () => applyPatch({ sequenceShock: 'none' }, { syncAll: true });
+  el('shockCrash').onclick = () => applyPatch({ sequenceShock: 'early-crash' }, { syncAll: true });
+  el('modeReal').onclick = () => applyPatch({ displayMode: 'real' }, { syncAll: true });
+  el('modeNominal').onclick = () => applyPatch({ displayMode: 'nominal' }, { syncAll: true });
+
+  el('rerollBtn').onclick = () => {
+    const nextSeed = Math.floor(Math.random() * 2147483000) + 1;
+    applyPatch({ seed: nextSeed });
+    showToast(t('toastReroll'), { duration: 1800 });
+  };
+
+  el('exportPngBtn').onclick = () => {
+    if (chart.exportPNG(`fire-planner-${state.currency}-${state.retireAge}.png`)) {
+      showToast(t('toastPng'), { duration: 1800 });
+    }
+  };
+
+  el('useFireAgeBtn').onclick = () => {
+    const sug = lastResult?.tiers?.regular?.detAge;
+    if (!Number.isFinite(sug)) return;
+    const targetAge = Math.max(state.currentAge, Math.min(state.lifeExpectancy - 1, Math.ceil(sug)));
+    applyPatch({ retireAge: targetAge }, { syncAll: true });
+  };
+
+  el('resetBtn').onclick = () => {
+    undoSnapshot = { ...state };
+    activePreset = 'balanced';
+    state = FireEngine.defaultState(currentLang());
+    saveState();
+    syncInputsFromState();
+    render();
+    showToast(t('resetDone'), { undo: true });
+  };
+
+  el('shareBtn').onclick = async () => {
+    const hash = FireEngine.encodeHash(state);
+    const shareUrl = location.origin === 'null' || location.protocol === 'file:'
+      ? hash
+      : location.origin + location.pathname + hash;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast(t('toastShared'), { duration: 2400 });
+    } catch {
+      // Fallback: update hash in address bar so user can copy manually.
+      try { history.replaceState(null, '', hash); } catch {}
+      showToast(t('toastShareFail'), { duration: 2800 });
+    }
+  };
+
+  el('help').onclick = () => dialog.showModal();
+  document.addEventListener('keydown', e => {
+    if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const tag = document.activeElement?.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !dialog.open) {
+        e.preventDefault();
+        dialog.showModal();
+      }
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (lastResult) scheduleRender();
+  });
+
+  window.addEventListener('hashchange', () => {
+    const fromHash = FireEngine.decodeHash(location.hash, state);
+    if (!fromHash) return;
+    activePreset = null;
+    state = fromHash;
+    saveState();
+    syncInputsFromState();
+    render();
+    showToast(t('toastLoadedHash'), { duration: 2200 });
+  });
+
+  translate();
+
+  if (init.source === 'hash') {
+    showToast(t('toastLoadedHash'), { duration: 2200 });
+  } else if (init.source === 'corrupt') {
+    showToast(t('toastBadStorage'), { duration: 3000 });
+  }
+})();
+</script>
+</body>
+</html>

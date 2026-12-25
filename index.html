@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="FIRE Planner — 100% private local Monte Carlo retirement simulator with 1,000 trials, sequence-of-returns stress test, P10/P50/P90 fan chart, and Lean/Regular/Fat/Coast FIRE milestones.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FIRE Planner — Local Monte Carlo Simulator">
+  <meta property="og:description" content="100% local, private retirement planning. Run 1,000 Monte Carlo trials with sequence-of-returns crash testing and Lean/Regular/Fat/Coast FIRE comparison.">
+  <title>FIRE Planner</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./chart.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="errorBar" class="error-bar" role="alert" hidden>
+    <span data-text="errorBanner">An unexpected error occurred during simulation.</span>
+    <button id="errorReload" type="button" data-text="errorReload">Reset &amp; reload</button>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong class="brand-title" data-text="appName">FIRE Planner</strong>
+        <small class="release" dir="ltr"><span id="version">v001</span> · Beta <span class="author-inline">by TaiOne</span></small>
+      </div>
+      <div class="topbar-actions">
+        <span class="privacy-pill" data-text="privacyBadge">100% local · Zero uploads</span>
+        <button id="shareBtn" class="btn-secondary" type="button" aria-label="Copy shareable scenario link">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span data-text="shareBtn">Share</span>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" class="btn-icon" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="panel-head">
+          <h1 id="inputsHeading" data-text="inputsTitle">Your Plan</h1>
+          <div class="cur-wrap">
+            <label class="sr-only" for="currency" data-text="currencyLabel">Currency</label>
+            <select id="currency">
+              <option value="TWD">TWD (NT$)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="JPY">JPY (¥)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="presets-bar" role="group" aria-labelledby="presetsLabel">
+          <span id="presetsLabel" class="micro-label" data-text="presetsLabel">Quick scenarios</span>
+          <div class="preset-chips">
+            <button type="button" class="chip" data-preset="starter" data-text="presetStarter">Early Starter</button>
+            <button type="button" class="chip active" data-preset="balanced" data-text="presetBalanced">Balanced</button>
+            <button type="button" class="chip" data-preset="sprint" data-text="presetSprint">Fast Track</button>
+          </div>
+        </div>
+
+        <div class="age-grid">
+          <label class="field compact">
+            <span data-text="currentAgeLabel">Current age</span>
+            <input id="currentAge" type="number" inputmode="numeric" min="18" max="80" step="1">
+          </label>
+          <label class="field compact">
+            <span data-text="retireAgeLabel">Target retire age</span>
+            <input id="retireAge" type="number" inputmode="numeric" min="18" max="100" step="1">
+          </label>
+          <label class="field compact">
+            <span data-text="lifeExpectancyLabel">Plan through age</span>
+            <input id="lifeExpectancy" type="number" inputmode="numeric" min="50" max="105" step="1">
+          </label>
+        </div>
+
+        <div class="field-group">
+          <div class="field-head">
+            <label for="currentAssets" data-text="currentAssetsLabel">Current portfolio</label>
+            <span id="currentAssetsHint" class="field-hint"></span>
+          </div>
+          <input id="currentAssets" type="number" inputmode="numeric" min="0" step="10000">
+          <input id="currentAssetsRange" type="range" min="0" max="100000000" step="100000" aria-label="Current portfolio slider">
+        </div>
+
+        <div class="field-group">
+          <div class="field-head">
+            <label for="monthlySavings" data-text="monthlySavingsLabel">Monthly savings</label>
+            <span id="monthlySavingsHint" class="field-hint"></span>
+          </div>
+          <input id="monthlySavings" type="number" inputmode="numeric" min="0" step="1000">
+          <input id="monthlySavingsRange" type="range" min="0" max="500000" step="5000" aria-label="Monthly savings slider">
+        </div>
+
+        <div class="field-group">
+          <div class="field-head">
+            <label for="annualExpense" data-text="annualExpenseLabel">Annual retirement spend</label>
+            <span id="annualExpenseHint" class="field-hint"></span>
+          </div>
+          <input id="annualExpense" type="number" inputmode="numeric" min="1" step="10000">
+          <input id="annualExpenseRange" type="range" min="1" max="6000000" step="30000" aria-label="Annual retirement spend slider">
+        </div>
+
+        <div class="triple-metrics">
+          <div class="field-group slim">
+            <div class="field-head">
+              <label for="swr" data-text="swrLabel">Safe withdrawal rate</label>
+              <output id="swrOut" class="num-pill">4.0%</output>
+            </div>
+            <input id="swr" type="range" min="2" max="7" step="0.1" aria-label="Safe withdrawal rate">
+          </div>
+
+          <div class="field-group slim">
+            <div class="field-head">
+              <label for="expectedReturn" data-text="expectedReturnLabel">Expected return (nominal)</label>
+              <output id="returnOut" class="num-pill">7.0%</output>
+            </div>
+            <input id="expectedReturn" type="range" min="0" max="14" step="0.25" aria-label="Expected annual return">
+          </div>
+
+          <div class="field-group slim">
+            <div class="field-head">
+              <label for="inflation" data-text="inflationLabel">Inflation rate</label>
+              <output id="inflationOut" class="num-pill">2.5%</output>
+            </div>
+            <input id="inflation" type="range" min="0" max="8" step="0.1" aria-label="Inflation rate">
+          </div>
+        </div>
+
+        <div class="real-rate-note">
+          <span data-text="realReturnInline">Real return</span>
+          <strong id="realReturnVal" dir="ltr">4.4%</strong>
+        </div>
+
+        <details class="advanced-box" id="advancedBox">
+          <summary data-text="advancedSummary">Volatility &amp; Crash Stress Test</summary>
+          <div class="advanced-body">
+            <div class="field-group slim">
+              <div class="field-head">
+                <label for="volatility" data-text="volatilityLabel">Annual volatility (std dev)</label>
+                <output id="volatilityOut" class="num-pill">15%</output>
+              </div>
+              <input id="volatility" type="range" min="0" max="35" step="1" aria-label="Annual volatility">
+            </div>
+
+            <div class="shock-toggle">
+              <span class="micro-label" data-text="shockLabel">Sequence-of-returns stress test</span>
+              <div class="segmented" role="group" aria-label="Sequence-of-returns stress test">
+                <button type="button" id="shockNone" class="seg active" data-text="shockOff">Normal market</button>
+                <button type="button" id="shockCrash" class="seg" data-text="shockOn">Early bear (−25%, −15%)</button>
+              </div>
+              <p class="hint-line" data-text="shockDesc">Forces −25% (Year 1) and −15% (Year 2) immediately after retirement.</p>
+            </div>
+          </div>
+        </details>
+
+        <div class="panel-footer">
+          <button id="useFireAgeBtn" type="button" class="btn-secondary" data-text="useFireAge">Use P50 FIRE age</button>
+          <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset defaults</button>
+        </div>
+      </aside>
+
+      <section class="results-col" aria-live="polite">
+        <div class="kpi-grid">
+          <article class="kpi-card kpi-survival" id="kpiSurvivalCard">
+            <span class="kpi-label" data-text="kpiSurvivalLabel">Portfolio survival</span>
+            <output id="kpiSurvival" class="kpi-value" dir="ltr">—</output>
+            <small id="kpiSurvivalSub" class="kpi-sub"></small>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label" data-text="kpiTargetLabel">Regular FIRE target</span>
+            <output id="kpiTarget" class="kpi-value" dir="ltr">—</output>
+            <small id="kpiTargetSub" class="kpi-sub"></small>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label" data-text="kpiAtRetireLabel">Median at retire (P50)</span>
+            <output id="kpiAtRetire" class="kpi-value" dir="ltr">—</output>
+            <small id="kpiAtRetireSub" class="kpi-sub"></small>
+          </article>
+          <article class="kpi-card">
+            <span id="kpiEndLabel" class="kpi-label">Balance at age 90 (P50)</span>
+            <output id="kpiEnd" class="kpi-value" dir="ltr">—</output>
+            <small id="kpiEndSub" class="kpi-sub"></small>
+          </article>
+        </div>
+
+        <article class="panel chart-panel">
+          <div class="chart-head">
+            <h2 data-text="chartTitle">1,000-Trial Monte Carlo Wealth Fan</h2>
+            <div class="chart-controls">
+              <div class="segmented small" role="group" aria-label="Currency adjustment">
+                <button type="button" id="modeReal" class="seg active" data-text="chartModeReal">Today's $</button>
+                <button type="button" id="modeNominal" class="seg" data-text="chartModeNominal">Nominal</button>
+              </div>
+              <button type="button" id="rerollBtn" class="btn-secondary small" data-text="rerollBtn">Reroll</button>
+              <button type="button" id="exportPngBtn" class="btn-secondary small" data-text="exportPngBtn">Save PNG</button>
+            </div>
+          </div>
+
+          <div class="legend" aria-hidden="true">
+            <span><i class="swatch p90"></i><em data-text="legendP90">P90 Optimistic</em></span>
+            <span><i class="swatch p50"></i><em data-text="legendP50">P50 Median</em></span>
+            <span><i class="swatch p10"></i><em data-text="legendP10">P10 Downside</em></span>
+            <span><i class="swatch tgt"></i><em data-text="legendTarget">FIRE target</em></span>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="fanCanvas" aria-label="Monte Carlo P10, P50, P90 wealth projection fan chart"></canvas>
+            <div id="chartTooltip" class="chart-tooltip" hidden></div>
+          </div>
+
+          <details class="data-table-wrap">
+            <summary data-text="tableSummary">Percentile data table (copyable)</summary>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-text="colAge">Age</th>
+                    <th data-text="colPhase">Phase</th>
+                    <th data-text="colP10">P10</th>
+                    <th data-text="colP50">P50</th>
+                    <th data-text="colP90">P90</th>
+                    <th data-text="colTarget">Target</th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+            </div>
+          </details>
+        </article>
+
+        <section class="tiers-section" aria-labelledby="tiersHeading">
+          <div class="tiers-head">
+            <h2 id="tiersHeading" data-text="tiersTitle">FIRE Milestone Comparison</h2>
+            <p id="tiersSub" class="tiers-sub"></p>
+          </div>
+          <div id="tierGrid" class="tier-grid"></div>
+        </section>
+
+        <p class="disclaimer" data-text="disclaimer">For educational planning only — not financial advice. Simulates lognormal annual returns with constant real withdrawals.</p>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" data-text="undoBtn" hidden>Undo</button>
+  </div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="btn-icon" aria-label="Close">×</button>
+    </form>
+
+    <div class="guide-section">
+      <h3 data-text="helpHowTitle">Reading the fan chart</h3>
+      <p id="helpHowBody"></p>
+    </div>
+    <div class="guide-section">
+      <h3 data-text="helpFireTitle">Lean, Regular, Fat &amp; Coast FIRE</h3>
+      <p id="helpFireBody"></p>
+    </div>
+    <div class="guide-section">
+      <h3 data-text="helpPrivacyTitle">Privacy &amp; stress testing</h3>
+      <p id="helpPrivacyBody"></p>
+    </div>
+    <div class="guide-section">
+      <h3 data-text="helpShortcutsTitle">Tips &amp; shortcuts</h3>
+      <p id="helpShortcutsBody"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="fire-planner.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+        <a id="moreAppsLink" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore more tools by TaiOne ↗</a>
+      </div>
+    </footer>
+  </dialog>
+</body>
+</html>
