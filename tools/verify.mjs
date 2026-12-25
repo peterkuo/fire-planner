@@ -39,7 +39,7 @@ test('one portable file with same version and full license', () => {
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
   assert.doesNotMatch(
-    html.replaceAll('href="https://peterkuo.github.io/webApps/"', ''),
+    String(html.replaceAll('href="https://peterkuo.github.io/webApps/"', '')).replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, ''),
     /(?:href|src)\s*=|goatcounter|google-site-verification/i
   );
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);

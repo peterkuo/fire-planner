@@ -332,7 +332,7 @@
       targetShort: t('targetShort'),
       exportTitle: `${t('appName')} · ${t('chartTitle')}`,
       exportSubtitle: `${t('kpiSurvivalLabel')}: ${surv.toFixed(1)}% · ${t('kpiTargetLabel')}: ${fmt(res.tiers.regular.target)} · ${t('retireShort')}: ${state.retireAge} → ${state.lifeExpectancy}`,
-      exportFooter: `${t('privacyBadge')} · ${RELEASE} · Beta by TaiOne`
+      exportFooter: `${t('privacyBadge')} · ${RELEASE} by TaiOne`
     }, lang);
 
     renderTiers(res, lang);
