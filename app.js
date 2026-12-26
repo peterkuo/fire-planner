@@ -72,13 +72,19 @@
     }
   }
 
+  function hideToast() {
+    toastEl.hidden = true;
+    try { if (toastEl.matches(':popover-open')) toastEl.hidePopover(); } catch {}
+  }
+
   function showToast(msg, { undo = false, duration = 2200 } = {}) {
     if (toastTimer) clearTimeout(toastTimer);
     toastText.textContent = msg;
     toastUndo.hidden = !undo;
     toastEl.hidden = false;
+    try { if (!toastEl.matches(':popover-open')) toastEl.showPopover(); } catch {}
     toastTimer = setTimeout(() => {
-      toastEl.hidden = true;
+      hideToast();
       undoSnapshot = null;
     }, undo ? 5000 : duration);
   }
@@ -87,7 +93,7 @@
     if (!undoSnapshot) return;
     state = FireEngine.sanitize(undoSnapshot);
     undoSnapshot = null;
-    toastEl.hidden = true;
+    hideToast();
     activePreset = null;
     saveState();
     syncInputsFromState();
@@ -287,16 +293,52 @@
     el('monthlySavingsHint').textContent = fmt(state.monthlySavings) + perMonth;
     el('annualExpenseHint').textContent = fmt(state.annualExpense / 12) + perMonth;
     el('realReturnVal').textContent = res.realReturnPct.toFixed(1) + '%';
+    const retStr = state.expectedReturn.toFixed(state.expectedReturn % 1 === 0 ? 1 : 2);
+    el('assumptionsSummaryText').textContent = t('assumptionsSummary', {
+      ret: retStr,
+      inf: state.inflation.toFixed(1),
+      swr: state.swr.toFixed(1),
+      real: res.realReturnPct.toFixed(1)
+    });
 
     // KPIs
     const surv = res.survivalRate;
+    const statusCls = surv >= 90 ? 'good' : surv >= 75 ? 'warn' : 'risk';
     const survCard = el('kpiSurvivalCard');
     survCard.classList.remove('good', 'warn', 'risk');
-    survCard.classList.add(surv >= 90 ? 'good' : surv >= 75 ? 'warn' : 'risk');
+    survCard.classList.add(statusCls);
     el('kpiSurvival').textContent = `${surv.toFixed(1)}%`;
     el('kpiSurvivalSub').textContent = surv < 99.5 && res.medianDepletionAge
       ? t('kpiSurvivalWarn', { age: Math.round(res.medianDepletionAge) })
       : t('kpiSurvivalHint', { age: state.lifeExpectancy });
+
+    // Actionable 90% survival guidance when below 90%.
+    const adviceEl = el('kpiSurvivalAdvice');
+    if (surv < 90) {
+      const adj = FireEngine.suggestAdjustment(state, 90);
+      let adviceText = '';
+      if (adj.delayAge && adj.extraMonthly) {
+        adviceText = t('adviceBoth', { age: adj.delayAge, extra: fmt(adj.extraMonthly) });
+      } else if (adj.delayAge) {
+        adviceText = t('adviceDelayOnly', { age: adj.delayAge });
+      } else if (adj.extraMonthly) {
+        adviceText = t('adviceSaveOnly', { extra: fmt(adj.extraMonthly) });
+      }
+      adviceEl.textContent = adviceText;
+      adviceEl.hidden = !adviceText;
+    } else {
+      adviceEl.textContent = '';
+      adviceEl.hidden = true;
+    }
+
+    // Mobile sticky live preview bar
+    const msb = el('mobileStickyBar');
+    if (msb) {
+      msb.classList.remove('good', 'warn', 'risk');
+      msb.classList.add(statusCls);
+      el('msbSurvival').textContent = `${surv.toFixed(1)}%`;
+      el('msbRetire').textContent = fmt(res.p50AtRetire);
+    }
 
     el('kpiTarget').textContent = fmt(res.tiers.regular.target);
     el('kpiTargetSub').textContent = t('kpiTargetHint', {
@@ -319,10 +361,10 @@
 
     el('tiersSub').textContent = t('tiersSubtitle', { real: res.realReturnPct.toFixed(1) });
 
-    // Disable "Use P50 FIRE age" button if no valid target hit age.
+    // Align "Use P50 FIRE age" button with Regular FIRE card's displayed medianHitAge (fallback detAge).
     const fireAgeBtn = el('useFireAgeBtn');
-    const sug = res.tiers.regular.detAge;
-    fireAgeBtn.disabled = !(Number.isFinite(sug) && Math.round(sug) < state.lifeExpectancy);
+    const sug = res.tiers.regular.medianHitAge ?? res.tiers.regular.detAge;
+    fireAgeBtn.disabled = !(Number.isFinite(sug) && Math.ceil(sug) < state.lifeExpectancy);
 
     chart.draw(res, {
       retireShort: t('retireShort'),
@@ -331,7 +373,7 @@
       phaseDrawdown: t('phaseDrawdown'),
       targetShort: t('targetShort'),
       exportTitle: `${t('appName')} · ${t('chartTitle')}`,
-      exportSubtitle: `${t('kpiSurvivalLabel')}: ${surv.toFixed(1)}% · ${t('kpiTargetLabel')}: ${fmt(res.tiers.regular.target)} · ${t('retireShort')}: ${state.retireAge} → ${state.lifeExpectancy}`,
+      exportSubtitle: `${t('kpiSurvivalLabel')}: ${surv.toFixed(1)}% · ${t('retireShort')} ${state.retireAge} → ${state.lifeExpectancy} · ${t('monthlySavingsLabel')}: ${fmt(state.monthlySavings)}${perMonth}`,
       exportFooter: `${t('privacyBadge')} · ${RELEASE} by TaiOne`
     }, lang);
 
@@ -445,11 +487,16 @@
 
   el('currency').addEventListener('change', e => {
     const nextCur = e.target.value;
-    if (!FireEngine.CURRENCIES[nextCur]) return;
-    // Apply balanced preset for the selected currency if user clicks a preset or swaps currency cleanly.
-    const presetKey = activePreset || 'balanced';
-    activePreset = presetKey;
-    applyPatch({ currency: nextCur, ...FireEngine.PRESETS[nextCur][presetKey] }, { syncAll: true, fromPreset: true });
+    if (!FireEngine.CURRENCIES[nextCur] || nextCur === state.currency) return;
+    undoSnapshot = { ...state };
+    if (activePreset && FireEngine.PRESETS[nextCur]?.[activePreset]) {
+      applyPatch({ currency: nextCur, ...FireEngine.PRESETS[nextCur][activePreset] }, { syncAll: true, fromPreset: true });
+      showToast(t('toastCurrencyPreset', { cur: nextCur }), { undo: true });
+    } else {
+      // User has custom values: switch currency symbol/bounds without silently overwriting their plan.
+      applyPatch({ currency: nextCur }, { syncAll: true });
+      showToast(t('toastCurrencyKept', { cur: nextCur }), { undo: true });
+    }
   });
 
   for (const chip of document.querySelectorAll('.chip[data-preset]')) {
@@ -480,10 +527,46 @@
   };
 
   el('useFireAgeBtn').onclick = () => {
-    const sug = lastResult?.tiers?.regular?.detAge;
+    const sug = lastResult?.tiers?.regular?.medianHitAge ?? lastResult?.tiers?.regular?.detAge;
     if (!Number.isFinite(sug)) return;
     const targetAge = Math.max(state.currentAge, Math.min(state.lifeExpectancy - 1, Math.ceil(sug)));
     applyPatch({ retireAge: targetAge }, { syncAll: true });
+  };
+
+  el('msbJumpBtn').onclick = () => {
+    const target = el('kpiSurvivalCard') || el('fanCanvas');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  el('copyTableBtn').onclick = async () => {
+    if (!lastResult) return;
+    const lang = currentLang();
+    const cur = state.currency;
+    const fmt = v => FireEngine.formatCompact(v, cur, lang);
+    const esc = s => /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+    const rows = [
+      [t('colAge'), t('colPhase'), t('colP10'), t('colP50'), t('colP90'), t('colTarget')]
+    ];
+    for (let i = 0; i < lastResult.ages.length; i++) {
+      const age = lastResult.ages[i];
+      const show = i === 0 || i === lastResult.retireIdx || i === lastResult.ages.length - 1 || age % 5 === 0;
+      if (!show) continue;
+      rows.push([
+        String(age),
+        i >= lastResult.retireIdx ? t('phaseDrawdown') : t('phaseAccum'),
+        fmt(lastResult.p10[i]),
+        fmt(lastResult.p50[i]),
+        fmt(lastResult.p90[i]),
+        fmt(lastResult.regularTargetSeries[i])
+      ]);
+    }
+    const csv = rows.map(r => r.map(esc).join(',')).join('\n');
+    try {
+      await navigator.clipboard.writeText(csv);
+      showToast(t('toastTableCopied'), { duration: 2200 });
+    } catch {
+      showToast(t('toastTableCopyFail'), { duration: 2600 });
+    }
   };
 
   el('resetBtn').onclick = () => {

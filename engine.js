@@ -380,6 +380,103 @@ const FireEngine = (() => {
     return `${sign}${meta.symbol}${Math.round(Math.abs(value)).toLocaleString('en-US')}`;
   }
 
+  function quickSurvivalRate(s, trials = 240) {
+    const years = s.lifeExpectancy - s.currentAge;
+    const steps = years + 1;
+    const retireIdx = s.retireAge - s.currentAge;
+    const infl = s.inflation / 100;
+    const mu = s.expectedReturn / 100;
+    const sigma = s.volatility / 100;
+    const varRatio = (sigma * sigma) / Math.pow(1 + mu, 2);
+    const sigmaLog = varRatio > 0 ? Math.sqrt(Math.log(1 + varRatio)) : 0;
+    const muLog = Math.log(1 + mu) - 0.5 * sigmaLog * sigmaLog;
+    const annualSave = s.monthlySavings * 12;
+    const annualSpend = s.annualExpense;
+
+    const rng = mulberry32(s.seed);
+    let spare = null;
+    function nextZ() {
+      if (spare !== null) {
+        const z = spare;
+        spare = null;
+        return z;
+      }
+      const [z1, z2] = gaussianPair(rng);
+      spare = z2;
+      return z1;
+    }
+
+    let survived = 0;
+    for (let k = 0; k < trials; k++) {
+      let realBal = s.currentAssets;
+      let alive = true;
+      for (let y = 1; y < steps; y++) {
+        const retired = y > retireIdx;
+        let nomRet;
+        if (s.sequenceShock === 'early-crash' && y === retireIdx + 1) nomRet = -0.25;
+        else if (s.sequenceShock === 'early-crash' && y === retireIdx + 2) nomRet = -0.15;
+        else {
+          const z = sigmaLog > 0 ? nextZ() : 0;
+          nomRet = Math.exp(muLog + sigmaLog * z) - 1;
+        }
+        const realFactor = (1 + nomRet) / (1 + infl);
+        if (realBal <= 0) {
+          realBal = 0;
+        } else if (retired) {
+          const afterWithdraw = realBal - annualSpend;
+          if (afterWithdraw <= 0) {
+            realBal = 0;
+            alive = false;
+          } else {
+            realBal = afterWithdraw * realFactor;
+          }
+        } else {
+          realBal = realBal * realFactor + annualSave * Math.sqrt(Math.max(0.1, realFactor));
+        }
+        if (!Number.isFinite(realBal) || realBal < 0) realBal = 0;
+      }
+      if (alive && realBal > 0) survived++;
+    }
+    return (survived / trials) * 100;
+  }
+
+  // Lightweight recommendation when survivalRate < targetRate: estimate delay age or extra monthly savings.
+  function suggestAdjustment(rawInput, targetRate = 90) {
+    const s = sanitize(rawInput);
+    const meta = CURRENCIES[s.currency] || CURRENCIES.USD;
+    let delayAge = null;
+    const maxTryAge = Math.min(s.lifeExpectancy - 2, s.retireAge + 15);
+    for (let age = s.retireAge + 1; age <= maxTryAge; age++) {
+      if (quickSurvivalRate({ ...s, retireAge: age }) >= targetRate) {
+        delayAge = age;
+        break;
+      }
+    }
+
+    let extraMonthly = null;
+    if (s.retireAge > s.currentAge) {
+      const step = Math.max(100, meta.stepSavings);
+      let lo = 0;
+      let hi = Math.max(step * 4, Math.round(s.monthlySavings * 0.5 / step) * step || step * 4);
+      const cap = Math.max(meta.maxSavings * 4, s.monthlySavings * 10, step * 200);
+      while (hi <= cap && quickSurvivalRate({ ...s, monthlySavings: s.monthlySavings + hi }) < targetRate) {
+        lo = hi;
+        hi *= 2;
+      }
+      if (hi <= cap) {
+        for (let i = 0; i < 6; i++) {
+          const mid = Math.round(((lo + hi) / 2) / step) * step;
+          if (mid <= lo || mid >= hi) break;
+          if (quickSurvivalRate({ ...s, monthlySavings: s.monthlySavings + mid }) >= targetRate) hi = mid;
+          else lo = mid;
+        }
+        extraMonthly = Math.max(step, Math.ceil(hi / step) * step);
+      }
+    }
+
+    return { delayAge, extraMonthly };
+  }
+
   function encodeHash(s) {
     const params = new URLSearchParams();
     params.set('cur', s.currency);
@@ -395,13 +492,14 @@ const FireEngine = (() => {
     params.set('swr', String(s.swr));
     if (s.sequenceShock === 'early-crash') params.set('shk', 'crash');
     if (s.displayMode === 'nominal') params.set('mode', 'nom');
+    if (s.seed && s.seed !== DEFAULT_SEED) params.set('seed', String(s.seed));
     return '#' + params.toString();
   }
 
   function decodeHash(hash, fallback) {
     if (!hash || hash.length < 2) return null;
     const params = new URLSearchParams(hash.replace(/^#/, ''));
-    const hasAny = ['cur', 'age', 'ret', 'ast', 'sav', 'exp', 'swr'].some(k => params.has(k));
+    const hasAny = ['cur', 'age', 'ret', 'ast', 'sav', 'exp', 'swr', 'seed'].some(k => params.has(k));
     if (!hasAny) return null;
     const raw = { ...fallback };
     if (params.has('cur')) raw.currency = params.get('cur');
@@ -417,12 +515,13 @@ const FireEngine = (() => {
     if (params.has('swr')) raw.swr = Number(params.get('swr'));
     if (params.has('shk')) raw.sequenceShock = params.get('shk') === 'crash' ? 'early-crash' : 'none';
     if (params.has('mode')) raw.displayMode = params.get('mode') === 'nom' ? 'nominal' : 'real';
+    if (params.has('seed')) raw.seed = Number(params.get('seed'));
     return sanitize(raw, fallback);
   }
 
   return {
     CURRENCIES, PRESETS, DEFAULT_SEED, DEFAULT_TRIALS,
-    defaultState, sanitize, computeTargets, simulate,
+    defaultState, sanitize, computeTargets, simulate, suggestAdjustment,
     formatCompact, formatExact, encodeHash, decodeHash,
     mulberry32, percentile
   };

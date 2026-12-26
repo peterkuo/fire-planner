@@ -35,7 +35,7 @@
     <header class="topbar">
       <div class="brand">
         <strong class="brand-title" data-text="appName">FIRE Planner</strong>
-        <small class="release" dir="ltr"><span id="version">v001</span> <span class="author-inline">by TaiOne</span></small>
+        <small class="release" dir="ltr"><span id="version">v003</span> <span class="author-inline">by TaiOne</span></small>
       </div>
       <div class="topbar-actions">
         <span class="privacy-pill" data-text="privacyBadge">100% local · Zero uploads</span>
@@ -50,6 +50,14 @@
 
     <div class="workspace">
       <aside class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div id="mobileStickyBar" class="mobile-sticky-bar">
+          <div class="msb-metrics">
+            <span class="msb-item"><small data-text="mobileStickySurv">Survival</small> <strong id="msbSurvival" dir="ltr">—</strong></span>
+            <span class="msb-item"><small data-text="mobileStickyRetire">Retire P50</small> <strong id="msbRetire" dir="ltr">—</strong></span>
+          </div>
+          <button type="button" id="msbJumpBtn" class="btn-secondary small" data-text="mobileJumpChart">Chart ↑</button>
+        </div>
+
         <div class="panel-head">
           <h1 id="inputsHeading" data-text="inputsTitle">Your Plan</h1>
           <div class="cur-wrap">
@@ -114,36 +122,39 @@
           <input id="annualExpenseRange" type="range" min="1" max="6000000" step="30000" aria-label="Annual retirement spend slider">
         </div>
 
-        <div class="triple-metrics">
-          <div class="field-group slim">
-            <div class="field-head">
-              <label for="swr" data-text="swrLabel">Safe withdrawal rate</label>
-              <output id="swrOut" class="num-pill">4.0%</output>
+        <details class="assumptions-box" id="assumptionsBox">
+          <summary id="assumptionsSummaryText">Assumptions: 7.0% return · 2.5% infl · 4.0% SWR (real 4.4%)</summary>
+          <div class="triple-metrics">
+            <div class="field-group slim">
+              <div class="field-head">
+                <label for="swr" data-text="swrLabel">Safe withdrawal rate</label>
+                <output id="swrOut" class="num-pill">4.0%</output>
+              </div>
+              <input id="swr" type="range" min="2" max="7" step="0.1" aria-label="Safe withdrawal rate">
             </div>
-            <input id="swr" type="range" min="2" max="7" step="0.1" aria-label="Safe withdrawal rate">
-          </div>
 
-          <div class="field-group slim">
-            <div class="field-head">
-              <label for="expectedReturn" data-text="expectedReturnLabel">Expected return (nominal)</label>
-              <output id="returnOut" class="num-pill">7.0%</output>
+            <div class="field-group slim">
+              <div class="field-head">
+                <label for="expectedReturn" data-text="expectedReturnLabel">Expected return (nominal)</label>
+                <output id="returnOut" class="num-pill">7.0%</output>
+              </div>
+              <input id="expectedReturn" type="range" min="0" max="14" step="0.25" aria-label="Expected annual return">
             </div>
-            <input id="expectedReturn" type="range" min="0" max="14" step="0.25" aria-label="Expected annual return">
-          </div>
 
-          <div class="field-group slim">
-            <div class="field-head">
-              <label for="inflation" data-text="inflationLabel">Inflation rate</label>
-              <output id="inflationOut" class="num-pill">2.5%</output>
+            <div class="field-group slim">
+              <div class="field-head">
+                <label for="inflation" data-text="inflationLabel">Inflation rate</label>
+                <output id="inflationOut" class="num-pill">2.5%</output>
+              </div>
+              <input id="inflation" type="range" min="0" max="8" step="0.1" aria-label="Inflation rate">
             </div>
-            <input id="inflation" type="range" min="0" max="8" step="0.1" aria-label="Inflation rate">
-          </div>
-        </div>
 
-        <div class="real-rate-note">
-          <span data-text="realReturnInline">Real return</span>
-          <strong id="realReturnVal" dir="ltr">4.4%</strong>
-        </div>
+            <div class="real-rate-note">
+              <span data-text="realReturnInline">Real return</span>
+              <strong id="realReturnVal" dir="ltr">4.4%</strong>
+            </div>
+          </div>
+        </details>
 
         <details class="advanced-box" id="advancedBox">
           <summary data-text="advancedSummary">Volatility &amp; Crash Stress Test</summary>
@@ -179,6 +190,7 @@
             <span class="kpi-label" data-text="kpiSurvivalLabel">Portfolio survival</span>
             <output id="kpiSurvival" class="kpi-value" dir="ltr">—</output>
             <small id="kpiSurvivalSub" class="kpi-sub"></small>
+            <small id="kpiSurvivalAdvice" class="kpi-advice" hidden></small>
           </article>
           <article class="kpi-card">
             <span class="kpi-label" data-text="kpiTargetLabel">Regular FIRE target</span>
@@ -224,6 +236,9 @@
 
           <details class="data-table-wrap">
             <summary data-text="tableSummary">Percentile data table (copyable)</summary>
+            <div class="table-actions">
+              <button type="button" id="copyTableBtn" class="btn-secondary small" data-text="copyTableBtn">Copy CSV</button>
+            </div>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -255,7 +270,7 @@
     </div>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
     <span id="toastText"></span>
     <button id="toastUndo" type="button" class="toast-undo" data-text="undoBtn" hidden>Undo</button>
   </div>

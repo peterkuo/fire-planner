@@ -17,24 +17,7 @@ const FireChart = (() => {
     let hoverIdx = null;
     let layout = null;
 
-    function draw(result, labels, lang, activeIdx = null) {
-      if (!canvas || !result) return;
-      lastResult = result;
-      lastLabels = labels;
-      lastLang = lang;
-      hoverIdx = activeIdx;
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      const rect = canvas.getBoundingClientRect();
-      const width = Math.max(260, Math.floor(rect.width));
-      const height = Math.max(220, Math.floor(rect.height));
-
-      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-      }
-
-      const ctx = canvas.getContext('2d');
+    function renderChart(ctx, width, height, dpr, result, labels, lang, activeIdx) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
@@ -50,13 +33,10 @@ const FireChart = (() => {
 
       const n = result.ages.length;
       const maxTarget = Math.max(...result.regularTargetSeries);
-      // Cap extreme outlier P90 scaling mildly only if needed? No, keep honest P90 + target line visible!
       const rawMax = Math.max(maxTarget * 1.12, ...result.p90, 1);
       const yMax = niceMax(rawMax);
       const xOf = i => pad.left + (n > 1 ? (i / (n - 1)) * plotW : 0);
       const yOf = v => pad.top + plotH - Math.max(0, Math.min(1, v / yMax)) * plotH;
-
-      layout = { pad, plotW, plotH, n, yMax, width, height };
 
       // Background subtle retirement phase shading.
       const rx = xOf(result.retireIdx);
@@ -264,6 +244,29 @@ const FireChart = (() => {
           ctx.stroke();
         }
       }
+
+      return { pad, plotW, plotH, n, yMax, width, height };
+    }
+
+    function draw(result, labels, lang, activeIdx = null) {
+      if (!canvas || !result) return;
+      lastResult = result;
+      lastLabels = labels;
+      lastLang = lang;
+      hoverIdx = activeIdx;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(260, Math.floor(rect.width));
+      const height = Math.max(220, Math.floor(rect.height));
+
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+
+      const ctx = canvas.getContext('2d');
+      layout = renderChart(ctx, width, height, dpr, result, labels, lang, activeIdx);
     }
 
     function updateTooltip(clientX, clientY) {
@@ -327,12 +330,23 @@ const FireChart = (() => {
       if (e.pointerType !== 'mouse') updateTooltip(e.clientX, e.clientY);
     });
     canvas.addEventListener('pointerleave', clearHover);
+    canvas.addEventListener('pointercancel', clearHover);
+    document.addEventListener('pointerdown', e => {
+      if (tooltip && !tooltip.hidden && !canvas.contains(e.target)) clearHover();
+    });
 
     function exportPNG(filename) {
       if (!lastResult) return false;
-      // Render onto a white-cream export canvas with title & legend footer for crisp sharing.
+      // Render onto a fixed-ratio offscreen chart canvas first so mobile screens never stretch or distort text.
       const out = document.createElement('canvas');
       const w = 1200, h = 680;
+      const chartW = w - 64, chartH = h - 178;
+      const exportDpr = 2;
+      const offscreen = document.createElement('canvas');
+      offscreen.width = chartW * exportDpr;
+      offscreen.height = chartH * exportDpr;
+      renderChart(offscreen.getContext('2d'), chartW, chartH, exportDpr, lastResult, lastLabels, lastLang, null);
+
       out.width = w;
       out.height = h;
       const c = out.getContext('2d');
@@ -347,8 +361,8 @@ const FireChart = (() => {
       c.font = '400 17px system-ui, -apple-system, sans-serif';
       c.fillText(lastLabels.exportSubtitle, 44, 82);
 
-      // Draw current chart scaled nicely.
-      c.drawImage(canvas, 32, 108, w - 64, h - 178);
+      // Draw fixed-aspect offscreen chart at exact 1:1 logical ratio.
+      c.drawImage(offscreen, 32, 108, chartW, chartH);
 
       c.strokeStyle = '#e2e0d5';
       c.lineWidth = 1;

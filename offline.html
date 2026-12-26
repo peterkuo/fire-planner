@@ -346,12 +346,49 @@ input[type="range"] {
   white-space: nowrap;
 }
 
+.assumptions-box {
+  background: var(--accent-soft);
+  border: 1px solid #d1e0d6;
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.assumptions-box summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.assumptions-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.assumptions-box summary::before {
+  content: "▸";
+  display: inline-block;
+  font-size: 0.85em;
+  flex-shrink: 0;
+  transition: transform 140ms ease;
+}
+
+.assumptions-box[open] summary::before {
+  transform: rotate(90deg);
+}
+
 .triple-metrics {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-top: 6px;
-  border-top: 1px dashed var(--line);
+  padding-top: 10px;
+  margin-top: 6px;
+  border-top: 1px dashed #c5d7cc;
 }
 
 .field-group.slim label {
@@ -528,6 +565,23 @@ input[type="range"] {
   line-height: 1.35;
 }
 
+.kpi-advice {
+  font-size: 0.74rem;
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(34, 46, 39, 0.16);
+}
+
+.kpi-advice[hidden] { display: none; }
+
+.mobile-sticky-bar {
+  display: none;
+}
+
 .kpi-survival.good {
   border-color: #b7d2c2;
   background: #f5fbf7;
@@ -655,6 +709,12 @@ input[type="range"] {
 .data-table-wrap {
   border-top: 1px solid var(--line);
   padding-top: 8px;
+}
+
+.table-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
 }
 
 .table-scroll {
@@ -818,8 +878,9 @@ input[type="range"] {
 
 .toast {
   position: fixed;
-  bottom: max(18px, env(safe-area-inset-bottom, 0px));
-  left: 50%;
+  margin: 0;
+  border: 0;
+  inset: auto auto max(18px, env(safe-area-inset-bottom, 0px)) 50%;
   transform: translateX(-50%);
   background: rgba(34, 46, 39, 0.94);
   color: #fff;
@@ -835,6 +896,7 @@ input[type="range"] {
 }
 
 .toast[hidden] { display: none; }
+.toast:popover-open { display: inline-flex; }
 
 .toast-undo {
   background: rgba(255, 255, 255, 0.18);
@@ -933,6 +995,52 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .workspace {
     grid-template-columns: 1fr;
   }
+  .results-col {
+    order: -1;
+  }
+  .mobile-sticky-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: max(6px, env(safe-area-inset-top, 0px));
+    z-index: 15;
+    background: rgba(255, 254, 249, 0.96);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 8px 10px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+  .mobile-sticky-bar.good { border-color: #b7d2c2; background: rgba(245, 251, 247, 0.96); }
+  .mobile-sticky-bar.good #msbSurvival { color: var(--accent); }
+  .mobile-sticky-bar.warn { border-color: #e6c6a2; background: rgba(249, 239, 226, 0.96); }
+  .mobile-sticky-bar.warn #msbSurvival { color: var(--amber); }
+  .mobile-sticky-bar.risk { border-color: #e3b4b0; background: rgba(249, 232, 230, 0.96); }
+  .mobile-sticky-bar.risk #msbSurvival { color: var(--risk); }
+  .msb-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    min-width: 0;
+  }
+  .msb-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  .msb-item small {
+    color: var(--muted);
+    font-size: 0.74rem;
+  }
+  .msb-item strong {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.92rem;
+  }
   .kpi-grid, .tier-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -958,7 +1066,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .chart-head { flex-direction: column; align-items: flex-start; }
   .chart-controls { width: 100%; justify-content: space-between; }
   .canvas-wrap { height: 260px; }
-  .segmented .seg { padding: 4px 6px; font-size: 0.76rem; }
+  .segmented .seg { padding: 4px 6px; font-size: 0.76rem; min-height: 44px; }
+  .chip, .btn-secondary.small, .panel-footer button, .cur-wrap select, .assumptions-box summary { min-height: 44px; }
   .field.compact span { font-size: 0.74rem; }
 }
 
@@ -982,7 +1091,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     <header class="topbar">
       <div class="brand">
         <strong class="brand-title" data-text="appName">FIRE Planner</strong>
-        <small class="release" dir="ltr"><span id="version">v001</span> <span class="author-inline">by TaiOne</span></small>
+        <small class="release" dir="ltr"><span id="version">v003</span> <span class="author-inline">by TaiOne</span></small>
       </div>
       <div class="topbar-actions">
         <span class="privacy-pill" data-text="privacyBadge">100% local · Zero uploads</span>
@@ -997,6 +1106,14 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
     <div class="workspace">
       <aside class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div id="mobileStickyBar" class="mobile-sticky-bar">
+          <div class="msb-metrics">
+            <span class="msb-item"><small data-text="mobileStickySurv">Survival</small> <strong id="msbSurvival" dir="ltr">—</strong></span>
+            <span class="msb-item"><small data-text="mobileStickyRetire">Retire P50</small> <strong id="msbRetire" dir="ltr">—</strong></span>
+          </div>
+          <button type="button" id="msbJumpBtn" class="btn-secondary small" data-text="mobileJumpChart">Chart ↑</button>
+        </div>
+
         <div class="panel-head">
           <h1 id="inputsHeading" data-text="inputsTitle">Your Plan</h1>
           <div class="cur-wrap">
@@ -1061,36 +1178,39 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
           <input id="annualExpenseRange" type="range" min="1" max="6000000" step="30000" aria-label="Annual retirement spend slider">
         </div>
 
-        <div class="triple-metrics">
-          <div class="field-group slim">
-            <div class="field-head">
-              <label for="swr" data-text="swrLabel">Safe withdrawal rate</label>
-              <output id="swrOut" class="num-pill">4.0%</output>
+        <details class="assumptions-box" id="assumptionsBox">
+          <summary id="assumptionsSummaryText">Assumptions: 7.0% return · 2.5% infl · 4.0% SWR (real 4.4%)</summary>
+          <div class="triple-metrics">
+            <div class="field-group slim">
+              <div class="field-head">
+                <label for="swr" data-text="swrLabel">Safe withdrawal rate</label>
+                <output id="swrOut" class="num-pill">4.0%</output>
+              </div>
+              <input id="swr" type="range" min="2" max="7" step="0.1" aria-label="Safe withdrawal rate">
             </div>
-            <input id="swr" type="range" min="2" max="7" step="0.1" aria-label="Safe withdrawal rate">
-          </div>
 
-          <div class="field-group slim">
-            <div class="field-head">
-              <label for="expectedReturn" data-text="expectedReturnLabel">Expected return (nominal)</label>
-              <output id="returnOut" class="num-pill">7.0%</output>
+            <div class="field-group slim">
+              <div class="field-head">
+                <label for="expectedReturn" data-text="expectedReturnLabel">Expected return (nominal)</label>
+                <output id="returnOut" class="num-pill">7.0%</output>
+              </div>
+              <input id="expectedReturn" type="range" min="0" max="14" step="0.25" aria-label="Expected annual return">
             </div>
-            <input id="expectedReturn" type="range" min="0" max="14" step="0.25" aria-label="Expected annual return">
-          </div>
 
-          <div class="field-group slim">
-            <div class="field-head">
-              <label for="inflation" data-text="inflationLabel">Inflation rate</label>
-              <output id="inflationOut" class="num-pill">2.5%</output>
+            <div class="field-group slim">
+              <div class="field-head">
+                <label for="inflation" data-text="inflationLabel">Inflation rate</label>
+                <output id="inflationOut" class="num-pill">2.5%</output>
+              </div>
+              <input id="inflation" type="range" min="0" max="8" step="0.1" aria-label="Inflation rate">
             </div>
-            <input id="inflation" type="range" min="0" max="8" step="0.1" aria-label="Inflation rate">
-          </div>
-        </div>
 
-        <div class="real-rate-note">
-          <span data-text="realReturnInline">Real return</span>
-          <strong id="realReturnVal" dir="ltr">4.4%</strong>
-        </div>
+            <div class="real-rate-note">
+              <span data-text="realReturnInline">Real return</span>
+              <strong id="realReturnVal" dir="ltr">4.4%</strong>
+            </div>
+          </div>
+        </details>
 
         <details class="advanced-box" id="advancedBox">
           <summary data-text="advancedSummary">Volatility &amp; Crash Stress Test</summary>
@@ -1126,6 +1246,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
             <span class="kpi-label" data-text="kpiSurvivalLabel">Portfolio survival</span>
             <output id="kpiSurvival" class="kpi-value" dir="ltr">—</output>
             <small id="kpiSurvivalSub" class="kpi-sub"></small>
+            <small id="kpiSurvivalAdvice" class="kpi-advice" hidden></small>
           </article>
           <article class="kpi-card">
             <span class="kpi-label" data-text="kpiTargetLabel">Regular FIRE target</span>
@@ -1171,6 +1292,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
           <details class="data-table-wrap">
             <summary data-text="tableSummary">Percentile data table (copyable)</summary>
+            <div class="table-actions">
+              <button type="button" id="copyTableBtn" class="btn-secondary small" data-text="copyTableBtn">Copy CSV</button>
+            </div>
             <div class="table-scroll">
               <table class="data-table">
                 <thead>
@@ -1202,7 +1326,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     </div>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
     <span id="toastText"></span>
     <button id="toastUndo" type="button" class="toast-undo" data-text="undoBtn" hidden>Undo</button>
   </div>
@@ -1261,7 +1385,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -1835,6 +1959,7 @@ const fireEn = {
   expectedReturnLabel: "Expected return (nominal)",
   inflationLabel: "Inflation rate",
   realReturnInline: "Real return",
+  assumptionsSummary: "Assumptions: {ret}% return · {inf}% infl · {swr}% SWR (real {real}%)",
   advancedSummary: "Volatility & Crash Stress Test",
   volatilityLabel: "Annual volatility (std dev)",
   shockLabel: "Sequence-of-returns stress test",
@@ -1847,6 +1972,12 @@ const fireEn = {
   kpiSurvivalLabel: "Portfolio survival",
   kpiSurvivalHint: "Lasts through age {age} (1,000 trials)",
   kpiSurvivalWarn: "Median depletion: age {age}",
+  adviceBoth: "For 90% survival: retire at {age}, or save +{extra}/mo",
+  adviceDelayOnly: "For 90% survival: try retiring around age {age}",
+  adviceSaveOnly: "For 90% survival: try saving +{extra}/mo",
+  mobileStickySurv: "Survival",
+  mobileStickyRetire: "Retire P50",
+  mobileJumpChart: "Chart ↑",
   kpiTargetLabel: "Regular FIRE target",
   kpiTargetHint: "{swr}% rule · {monthly}/mo",
   kpiAtRetireLabel: "Median at retire (P50)",
@@ -1883,6 +2014,7 @@ const fireEn = {
   tierNotReached: "Beyond age {age}",
   tierProgress: "{pct}% funded",
   tableSummary: "Percentile data table (copyable)",
+  copyTableBtn: "Copy CSV",
   colAge: "Age",
   colPhase: "Phase",
   colP10: "P10",
@@ -1896,6 +2028,10 @@ const fireEn = {
   toastReroll: "Generated 1,000 new random paths.",
   toastLoadedHash: "Loaded shared scenario from link.",
   toastBadStorage: "Stored settings looked corrupted and were safely reset.",
+  toastTableCopied: "Percentile table copied as CSV.",
+  toastTableCopyFail: "Copy failed. Select the table to copy manually.",
+  toastCurrencyKept: "Switched to {cur} (kept your custom numbers).",
+  toastCurrencyPreset: "Switched to {cur} sample scenario.",
   errorBanner: "An unexpected error occurred during simulation.",
   errorReload: "Reset & reload",
   helpHowTitle: "Reading the fan chart",
@@ -1932,6 +2068,7 @@ const fireZhTW = {
   expectedReturnLabel: "預期年化報酬（名目）",
   inflationLabel: "年通膨率",
   realReturnInline: "實質報酬",
+  assumptionsSummary: "市場假設：報酬 {ret}% · 通膨 {inf}% · 提領 {swr}%（實質 {real}%）",
   advancedSummary: "波動度與股災壓力測試",
   volatilityLabel: "年化波動度（標準差）",
   shockLabel: "退休初期股災順序風險測試",
@@ -1944,6 +2081,12 @@ const fireZhTW = {
   kpiSurvivalLabel: "資產存活機率",
   kpiSurvivalHint: "撐到 {age} 歲未耗盡（1,000 次模擬）",
   kpiSurvivalWarn: "失敗路徑中位耗盡：{age} 歲",
+  adviceBoth: "欲達 90%：可延至 {age} 歲退，或每月多存 {extra}",
+  adviceDelayOnly: "欲達 90%：可考慮延後至 {age} 歲退休",
+  adviceSaveOnly: "欲達 90%：可嘗試每月多存 {extra}",
+  mobileStickySurv: "存活率",
+  mobileStickyRetire: "退休 P50",
+  mobileJumpChart: "看圖 ↑",
   kpiTargetLabel: "一般財務自由目標",
   kpiTargetHint: "依 {swr}% 法則 · 月花 {monthly}",
   kpiAtRetireLabel: "退休時中位資產 (P50)",
@@ -1980,6 +2123,7 @@ const fireZhTW = {
   tierNotReached: "{age} 歲前未達",
   tierProgress: "進度 {pct}%",
   tableSummary: "展開逐年百分位數據表（可複製）",
+  copyTableBtn: "複製 CSV",
   colAge: "年齡",
   colPhase: "階段",
   colP10: "P10 保守",
@@ -1993,6 +2137,10 @@ const fireZhTW = {
   toastReroll: "已重新產生 1,000 組隨機路徑。",
   toastLoadedHash: "已載入連結中的試算情境。",
   toastBadStorage: "偵測到異常本機紀錄，已安全重設為預設值。",
+  toastTableCopied: "已複製百分位數據表（CSV）。",
+  toastTableCopyFail: "無法自動複製，請手動選取表格複製。",
+  toastCurrencyKept: "已切換為 {cur}（保留您的自訂數值）。",
+  toastCurrencyPreset: "已切換為 {cur} 預設範例。",
   errorBanner: "模擬計算時發生未預期錯誤。",
   errorReload: "重設並重新載入",
   helpHowTitle: "如何解讀扇形曲線",
@@ -2417,6 +2565,103 @@ const FireEngine = (() => {
     return `${sign}${meta.symbol}${Math.round(Math.abs(value)).toLocaleString('en-US')}`;
   }
 
+  function quickSurvivalRate(s, trials = 240) {
+    const years = s.lifeExpectancy - s.currentAge;
+    const steps = years + 1;
+    const retireIdx = s.retireAge - s.currentAge;
+    const infl = s.inflation / 100;
+    const mu = s.expectedReturn / 100;
+    const sigma = s.volatility / 100;
+    const varRatio = (sigma * sigma) / Math.pow(1 + mu, 2);
+    const sigmaLog = varRatio > 0 ? Math.sqrt(Math.log(1 + varRatio)) : 0;
+    const muLog = Math.log(1 + mu) - 0.5 * sigmaLog * sigmaLog;
+    const annualSave = s.monthlySavings * 12;
+    const annualSpend = s.annualExpense;
+
+    const rng = mulberry32(s.seed);
+    let spare = null;
+    function nextZ() {
+      if (spare !== null) {
+        const z = spare;
+        spare = null;
+        return z;
+      }
+      const [z1, z2] = gaussianPair(rng);
+      spare = z2;
+      return z1;
+    }
+
+    let survived = 0;
+    for (let k = 0; k < trials; k++) {
+      let realBal = s.currentAssets;
+      let alive = true;
+      for (let y = 1; y < steps; y++) {
+        const retired = y > retireIdx;
+        let nomRet;
+        if (s.sequenceShock === 'early-crash' && y === retireIdx + 1) nomRet = -0.25;
+        else if (s.sequenceShock === 'early-crash' && y === retireIdx + 2) nomRet = -0.15;
+        else {
+          const z = sigmaLog > 0 ? nextZ() : 0;
+          nomRet = Math.exp(muLog + sigmaLog * z) - 1;
+        }
+        const realFactor = (1 + nomRet) / (1 + infl);
+        if (realBal <= 0) {
+          realBal = 0;
+        } else if (retired) {
+          const afterWithdraw = realBal - annualSpend;
+          if (afterWithdraw <= 0) {
+            realBal = 0;
+            alive = false;
+          } else {
+            realBal = afterWithdraw * realFactor;
+          }
+        } else {
+          realBal = realBal * realFactor + annualSave * Math.sqrt(Math.max(0.1, realFactor));
+        }
+        if (!Number.isFinite(realBal) || realBal < 0) realBal = 0;
+      }
+      if (alive && realBal > 0) survived++;
+    }
+    return (survived / trials) * 100;
+  }
+
+  // Lightweight recommendation when survivalRate < targetRate: estimate delay age or extra monthly savings.
+  function suggestAdjustment(rawInput, targetRate = 90) {
+    const s = sanitize(rawInput);
+    const meta = CURRENCIES[s.currency] || CURRENCIES.USD;
+    let delayAge = null;
+    const maxTryAge = Math.min(s.lifeExpectancy - 2, s.retireAge + 15);
+    for (let age = s.retireAge + 1; age <= maxTryAge; age++) {
+      if (quickSurvivalRate({ ...s, retireAge: age }) >= targetRate) {
+        delayAge = age;
+        break;
+      }
+    }
+
+    let extraMonthly = null;
+    if (s.retireAge > s.currentAge) {
+      const step = Math.max(100, meta.stepSavings);
+      let lo = 0;
+      let hi = Math.max(step * 4, Math.round(s.monthlySavings * 0.5 / step) * step || step * 4);
+      const cap = Math.max(meta.maxSavings * 4, s.monthlySavings * 10, step * 200);
+      while (hi <= cap && quickSurvivalRate({ ...s, monthlySavings: s.monthlySavings + hi }) < targetRate) {
+        lo = hi;
+        hi *= 2;
+      }
+      if (hi <= cap) {
+        for (let i = 0; i < 6; i++) {
+          const mid = Math.round(((lo + hi) / 2) / step) * step;
+          if (mid <= lo || mid >= hi) break;
+          if (quickSurvivalRate({ ...s, monthlySavings: s.monthlySavings + mid }) >= targetRate) hi = mid;
+          else lo = mid;
+        }
+        extraMonthly = Math.max(step, Math.ceil(hi / step) * step);
+      }
+    }
+
+    return { delayAge, extraMonthly };
+  }
+
   function encodeHash(s) {
     const params = new URLSearchParams();
     params.set('cur', s.currency);
@@ -2432,13 +2677,14 @@ const FireEngine = (() => {
     params.set('swr', String(s.swr));
     if (s.sequenceShock === 'early-crash') params.set('shk', 'crash');
     if (s.displayMode === 'nominal') params.set('mode', 'nom');
+    if (s.seed && s.seed !== DEFAULT_SEED) params.set('seed', String(s.seed));
     return '#' + params.toString();
   }
 
   function decodeHash(hash, fallback) {
     if (!hash || hash.length < 2) return null;
     const params = new URLSearchParams(hash.replace(/^#/, ''));
-    const hasAny = ['cur', 'age', 'ret', 'ast', 'sav', 'exp', 'swr'].some(k => params.has(k));
+    const hasAny = ['cur', 'age', 'ret', 'ast', 'sav', 'exp', 'swr', 'seed'].some(k => params.has(k));
     if (!hasAny) return null;
     const raw = { ...fallback };
     if (params.has('cur')) raw.currency = params.get('cur');
@@ -2454,12 +2700,13 @@ const FireEngine = (() => {
     if (params.has('swr')) raw.swr = Number(params.get('swr'));
     if (params.has('shk')) raw.sequenceShock = params.get('shk') === 'crash' ? 'early-crash' : 'none';
     if (params.has('mode')) raw.displayMode = params.get('mode') === 'nom' ? 'nominal' : 'real';
+    if (params.has('seed')) raw.seed = Number(params.get('seed'));
     return sanitize(raw, fallback);
   }
 
   return {
     CURRENCIES, PRESETS, DEFAULT_SEED, DEFAULT_TRIALS,
-    defaultState, sanitize, computeTargets, simulate,
+    defaultState, sanitize, computeTargets, simulate, suggestAdjustment,
     formatCompact, formatExact, encodeHash, decodeHash,
     mulberry32, percentile
   };
@@ -2487,24 +2734,7 @@ const FireChart = (() => {
     let hoverIdx = null;
     let layout = null;
 
-    function draw(result, labels, lang, activeIdx = null) {
-      if (!canvas || !result) return;
-      lastResult = result;
-      lastLabels = labels;
-      lastLang = lang;
-      hoverIdx = activeIdx;
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      const rect = canvas.getBoundingClientRect();
-      const width = Math.max(260, Math.floor(rect.width));
-      const height = Math.max(220, Math.floor(rect.height));
-
-      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-      }
-
-      const ctx = canvas.getContext('2d');
+    function renderChart(ctx, width, height, dpr, result, labels, lang, activeIdx) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
@@ -2520,13 +2750,10 @@ const FireChart = (() => {
 
       const n = result.ages.length;
       const maxTarget = Math.max(...result.regularTargetSeries);
-      // Cap extreme outlier P90 scaling mildly only if needed? No, keep honest P90 + target line visible!
       const rawMax = Math.max(maxTarget * 1.12, ...result.p90, 1);
       const yMax = niceMax(rawMax);
       const xOf = i => pad.left + (n > 1 ? (i / (n - 1)) * plotW : 0);
       const yOf = v => pad.top + plotH - Math.max(0, Math.min(1, v / yMax)) * plotH;
-
-      layout = { pad, plotW, plotH, n, yMax, width, height };
 
       // Background subtle retirement phase shading.
       const rx = xOf(result.retireIdx);
@@ -2734,6 +2961,29 @@ const FireChart = (() => {
           ctx.stroke();
         }
       }
+
+      return { pad, plotW, plotH, n, yMax, width, height };
+    }
+
+    function draw(result, labels, lang, activeIdx = null) {
+      if (!canvas || !result) return;
+      lastResult = result;
+      lastLabels = labels;
+      lastLang = lang;
+      hoverIdx = activeIdx;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(260, Math.floor(rect.width));
+      const height = Math.max(220, Math.floor(rect.height));
+
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+
+      const ctx = canvas.getContext('2d');
+      layout = renderChart(ctx, width, height, dpr, result, labels, lang, activeIdx);
     }
 
     function updateTooltip(clientX, clientY) {
@@ -2797,12 +3047,23 @@ const FireChart = (() => {
       if (e.pointerType !== 'mouse') updateTooltip(e.clientX, e.clientY);
     });
     canvas.addEventListener('pointerleave', clearHover);
+    canvas.addEventListener('pointercancel', clearHover);
+    document.addEventListener('pointerdown', e => {
+      if (tooltip && !tooltip.hidden && !canvas.contains(e.target)) clearHover();
+    });
 
     function exportPNG(filename) {
       if (!lastResult) return false;
-      // Render onto a white-cream export canvas with title & legend footer for crisp sharing.
+      // Render onto a fixed-ratio offscreen chart canvas first so mobile screens never stretch or distort text.
       const out = document.createElement('canvas');
       const w = 1200, h = 680;
+      const chartW = w - 64, chartH = h - 178;
+      const exportDpr = 2;
+      const offscreen = document.createElement('canvas');
+      offscreen.width = chartW * exportDpr;
+      offscreen.height = chartH * exportDpr;
+      renderChart(offscreen.getContext('2d'), chartW, chartH, exportDpr, lastResult, lastLabels, lastLang, null);
+
       out.width = w;
       out.height = h;
       const c = out.getContext('2d');
@@ -2817,8 +3078,8 @@ const FireChart = (() => {
       c.font = '400 17px system-ui, -apple-system, sans-serif';
       c.fillText(lastLabels.exportSubtitle, 44, 82);
 
-      // Draw current chart scaled nicely.
-      c.drawImage(canvas, 32, 108, w - 64, h - 178);
+      // Draw fixed-aspect offscreen chart at exact 1:1 logical ratio.
+      c.drawImage(offscreen, 32, 108, chartW, chartH);
 
       c.strokeStyle = '#e2e0d5';
       c.lineWidth = 1;
@@ -2920,13 +3181,19 @@ const FireChart = (() => {
     }
   }
 
+  function hideToast() {
+    toastEl.hidden = true;
+    try { if (toastEl.matches(':popover-open')) toastEl.hidePopover(); } catch {}
+  }
+
   function showToast(msg, { undo = false, duration = 2200 } = {}) {
     if (toastTimer) clearTimeout(toastTimer);
     toastText.textContent = msg;
     toastUndo.hidden = !undo;
     toastEl.hidden = false;
+    try { if (!toastEl.matches(':popover-open')) toastEl.showPopover(); } catch {}
     toastTimer = setTimeout(() => {
-      toastEl.hidden = true;
+      hideToast();
       undoSnapshot = null;
     }, undo ? 5000 : duration);
   }
@@ -2935,7 +3202,7 @@ const FireChart = (() => {
     if (!undoSnapshot) return;
     state = FireEngine.sanitize(undoSnapshot);
     undoSnapshot = null;
-    toastEl.hidden = true;
+    hideToast();
     activePreset = null;
     saveState();
     syncInputsFromState();
@@ -3135,16 +3402,52 @@ const FireChart = (() => {
     el('monthlySavingsHint').textContent = fmt(state.monthlySavings) + perMonth;
     el('annualExpenseHint').textContent = fmt(state.annualExpense / 12) + perMonth;
     el('realReturnVal').textContent = res.realReturnPct.toFixed(1) + '%';
+    const retStr = state.expectedReturn.toFixed(state.expectedReturn % 1 === 0 ? 1 : 2);
+    el('assumptionsSummaryText').textContent = t('assumptionsSummary', {
+      ret: retStr,
+      inf: state.inflation.toFixed(1),
+      swr: state.swr.toFixed(1),
+      real: res.realReturnPct.toFixed(1)
+    });
 
     // KPIs
     const surv = res.survivalRate;
+    const statusCls = surv >= 90 ? 'good' : surv >= 75 ? 'warn' : 'risk';
     const survCard = el('kpiSurvivalCard');
     survCard.classList.remove('good', 'warn', 'risk');
-    survCard.classList.add(surv >= 90 ? 'good' : surv >= 75 ? 'warn' : 'risk');
+    survCard.classList.add(statusCls);
     el('kpiSurvival').textContent = `${surv.toFixed(1)}%`;
     el('kpiSurvivalSub').textContent = surv < 99.5 && res.medianDepletionAge
       ? t('kpiSurvivalWarn', { age: Math.round(res.medianDepletionAge) })
       : t('kpiSurvivalHint', { age: state.lifeExpectancy });
+
+    // Actionable 90% survival guidance when below 90%.
+    const adviceEl = el('kpiSurvivalAdvice');
+    if (surv < 90) {
+      const adj = FireEngine.suggestAdjustment(state, 90);
+      let adviceText = '';
+      if (adj.delayAge && adj.extraMonthly) {
+        adviceText = t('adviceBoth', { age: adj.delayAge, extra: fmt(adj.extraMonthly) });
+      } else if (adj.delayAge) {
+        adviceText = t('adviceDelayOnly', { age: adj.delayAge });
+      } else if (adj.extraMonthly) {
+        adviceText = t('adviceSaveOnly', { extra: fmt(adj.extraMonthly) });
+      }
+      adviceEl.textContent = adviceText;
+      adviceEl.hidden = !adviceText;
+    } else {
+      adviceEl.textContent = '';
+      adviceEl.hidden = true;
+    }
+
+    // Mobile sticky live preview bar
+    const msb = el('mobileStickyBar');
+    if (msb) {
+      msb.classList.remove('good', 'warn', 'risk');
+      msb.classList.add(statusCls);
+      el('msbSurvival').textContent = `${surv.toFixed(1)}%`;
+      el('msbRetire').textContent = fmt(res.p50AtRetire);
+    }
 
     el('kpiTarget').textContent = fmt(res.tiers.regular.target);
     el('kpiTargetSub').textContent = t('kpiTargetHint', {
@@ -3167,10 +3470,10 @@ const FireChart = (() => {
 
     el('tiersSub').textContent = t('tiersSubtitle', { real: res.realReturnPct.toFixed(1) });
 
-    // Disable "Use P50 FIRE age" button if no valid target hit age.
+    // Align "Use P50 FIRE age" button with Regular FIRE card's displayed medianHitAge (fallback detAge).
     const fireAgeBtn = el('useFireAgeBtn');
-    const sug = res.tiers.regular.detAge;
-    fireAgeBtn.disabled = !(Number.isFinite(sug) && Math.round(sug) < state.lifeExpectancy);
+    const sug = res.tiers.regular.medianHitAge ?? res.tiers.regular.detAge;
+    fireAgeBtn.disabled = !(Number.isFinite(sug) && Math.ceil(sug) < state.lifeExpectancy);
 
     chart.draw(res, {
       retireShort: t('retireShort'),
@@ -3179,7 +3482,7 @@ const FireChart = (() => {
       phaseDrawdown: t('phaseDrawdown'),
       targetShort: t('targetShort'),
       exportTitle: `${t('appName')} · ${t('chartTitle')}`,
-      exportSubtitle: `${t('kpiSurvivalLabel')}: ${surv.toFixed(1)}% · ${t('kpiTargetLabel')}: ${fmt(res.tiers.regular.target)} · ${t('retireShort')}: ${state.retireAge} → ${state.lifeExpectancy}`,
+      exportSubtitle: `${t('kpiSurvivalLabel')}: ${surv.toFixed(1)}% · ${t('retireShort')} ${state.retireAge} → ${state.lifeExpectancy} · ${t('monthlySavingsLabel')}: ${fmt(state.monthlySavings)}${perMonth}`,
       exportFooter: `${t('privacyBadge')} · ${RELEASE} by TaiOne`
     }, lang);
 
@@ -3293,11 +3596,16 @@ const FireChart = (() => {
 
   el('currency').addEventListener('change', e => {
     const nextCur = e.target.value;
-    if (!FireEngine.CURRENCIES[nextCur]) return;
-    // Apply balanced preset for the selected currency if user clicks a preset or swaps currency cleanly.
-    const presetKey = activePreset || 'balanced';
-    activePreset = presetKey;
-    applyPatch({ currency: nextCur, ...FireEngine.PRESETS[nextCur][presetKey] }, { syncAll: true, fromPreset: true });
+    if (!FireEngine.CURRENCIES[nextCur] || nextCur === state.currency) return;
+    undoSnapshot = { ...state };
+    if (activePreset && FireEngine.PRESETS[nextCur]?.[activePreset]) {
+      applyPatch({ currency: nextCur, ...FireEngine.PRESETS[nextCur][activePreset] }, { syncAll: true, fromPreset: true });
+      showToast(t('toastCurrencyPreset', { cur: nextCur }), { undo: true });
+    } else {
+      // User has custom values: switch currency symbol/bounds without silently overwriting their plan.
+      applyPatch({ currency: nextCur }, { syncAll: true });
+      showToast(t('toastCurrencyKept', { cur: nextCur }), { undo: true });
+    }
   });
 
   for (const chip of document.querySelectorAll('.chip[data-preset]')) {
@@ -3328,10 +3636,46 @@ const FireChart = (() => {
   };
 
   el('useFireAgeBtn').onclick = () => {
-    const sug = lastResult?.tiers?.regular?.detAge;
+    const sug = lastResult?.tiers?.regular?.medianHitAge ?? lastResult?.tiers?.regular?.detAge;
     if (!Number.isFinite(sug)) return;
     const targetAge = Math.max(state.currentAge, Math.min(state.lifeExpectancy - 1, Math.ceil(sug)));
     applyPatch({ retireAge: targetAge }, { syncAll: true });
+  };
+
+  el('msbJumpBtn').onclick = () => {
+    const target = el('kpiSurvivalCard') || el('fanCanvas');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  el('copyTableBtn').onclick = async () => {
+    if (!lastResult) return;
+    const lang = currentLang();
+    const cur = state.currency;
+    const fmt = v => FireEngine.formatCompact(v, cur, lang);
+    const esc = s => /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+    const rows = [
+      [t('colAge'), t('colPhase'), t('colP10'), t('colP50'), t('colP90'), t('colTarget')]
+    ];
+    for (let i = 0; i < lastResult.ages.length; i++) {
+      const age = lastResult.ages[i];
+      const show = i === 0 || i === lastResult.retireIdx || i === lastResult.ages.length - 1 || age % 5 === 0;
+      if (!show) continue;
+      rows.push([
+        String(age),
+        i >= lastResult.retireIdx ? t('phaseDrawdown') : t('phaseAccum'),
+        fmt(lastResult.p10[i]),
+        fmt(lastResult.p50[i]),
+        fmt(lastResult.p90[i]),
+        fmt(lastResult.regularTargetSeries[i])
+      ]);
+    }
+    const csv = rows.map(r => r.map(esc).join(',')).join('\n');
+    try {
+      await navigator.clipboard.writeText(csv);
+      showToast(t('toastTableCopied'), { duration: 2200 });
+    } catch {
+      showToast(t('toastTableCopyFail'), { duration: 2600 });
+    }
   };
 
   el('resetBtn').onclick = () => {

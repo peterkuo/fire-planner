@@ -2,16 +2,16 @@
 
 Live app: **[https://peterkuo.github.io/fire-planner/](https://peterkuo.github.io/fire-planner/)** · Browse more tools: **[webApps directory](https://peterkuo.github.io/webApps/)**
 
-A **100% local, private Monte Carlo retirement simulator** (`v001 · Beta`) for phones, tablets, and desktops. Enter your portfolio, monthly savings, expected return, inflation, retirement spending, and safe withdrawal rate (default **4%**) to run **1,000 randomized lognormal market paths** directly inside your browser — no account, no ads, and zero uploads.
+A **100% local, private Monte Carlo retirement simulator** for phones, tablets, and desktops. Enter your portfolio, monthly savings, expected return, inflation, retirement spending, and safe withdrawal rate (default **4%**) to run **1,000 randomized lognormal market paths** directly inside your browser — no account, no ads, and zero uploads.
 
 ## Key features
 
 - **1,000-trial Monte Carlo wealth fan chart**: Interactive HiDPI canvas showing **P10 / P25–P75 / P50 / P90** percentile bands, subtle sample paths, target FIRE line, and retirement marker (hover or drag to inspect any exact age).
 - **Sequence-of-returns stress test**: Optional **Early bear (−25%, −15%)** toggle forces a consecutive crash in the first two years of retirement to visualize crash-timing risk.
-- **Portfolio survival probability**: Instant pass rate through your target horizon age plus median depletion age when paths fall short.
+- **Portfolio survival probability & 90% guidance**: Instant pass rate through your target horizon age, median depletion age, and lightweight suggestions (retire age or extra monthly savings) when survival falls below 90%.
 - **Lean / Regular / Fat / Coast FIRE comparison**: Side-by-side target numbers, progress bars, estimated ages, and hit rates across 75%, 100%, 150% spending and Coast FIRE.
 - **Today's dollars vs Nominal**: Switch seamlessly between inflation-adjusted real purchasing power (default) and nominal balances.
-- **Privacy-first sharing & export**: Export crisp PNG charts, copy percentile tables, or share a scenario link stored strictly in the URL `#fragment` (never sent to servers).
+- **Privacy-first sharing & export**: Export fixed-aspect crisp PNG charts, one-click Copy CSV percentile tables, or share a scenario link (including simulation seed) stored strictly in the URL `#fragment` (never sent to servers).
 - **Multi-currency & presets**: TWD (`NT$`), USD (`$`), EUR (`€`), and JPY (`¥`) with three one-click starter scenarios.
 
 > **Educational disclaimer**: Calculations are for planning exploration only and do not constitute financial, tax, or investment advice.
@@ -37,7 +37,7 @@ Save a fixed offline copy anytime with **Ctrl+S / ⌘S** or **? → Download off
 
 ## Version history
 
-Open **? → Version history** while online to inspect or download archived releases separately. First release (`v001 · Beta`) has no earlier versions yet.
+Open **? → Version history** while online to inspect or download archived releases separately.
 
 ## Development
 

@@ -332,12 +332,49 @@ input[type="range"] {
   white-space: nowrap;
 }
 
+.assumptions-box {
+  background: var(--accent-soft);
+  border: 1px solid #d1e0d6;
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.assumptions-box summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.assumptions-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.assumptions-box summary::before {
+  content: "▸";
+  display: inline-block;
+  font-size: 0.85em;
+  flex-shrink: 0;
+  transition: transform 140ms ease;
+}
+
+.assumptions-box[open] summary::before {
+  transform: rotate(90deg);
+}
+
 .triple-metrics {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-top: 6px;
-  border-top: 1px dashed var(--line);
+  padding-top: 10px;
+  margin-top: 6px;
+  border-top: 1px dashed #c5d7cc;
 }
 
 .field-group.slim label {
@@ -514,6 +551,23 @@ input[type="range"] {
   line-height: 1.35;
 }
 
+.kpi-advice {
+  font-size: 0.74rem;
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(34, 46, 39, 0.16);
+}
+
+.kpi-advice[hidden] { display: none; }
+
+.mobile-sticky-bar {
+  display: none;
+}
+
 .kpi-survival.good {
   border-color: #b7d2c2;
   background: #f5fbf7;
@@ -641,6 +695,12 @@ input[type="range"] {
 .data-table-wrap {
   border-top: 1px solid var(--line);
   padding-top: 8px;
+}
+
+.table-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
 }
 
 .table-scroll {
@@ -804,8 +864,9 @@ input[type="range"] {
 
 .toast {
   position: fixed;
-  bottom: max(18px, env(safe-area-inset-bottom, 0px));
-  left: 50%;
+  margin: 0;
+  border: 0;
+  inset: auto auto max(18px, env(safe-area-inset-bottom, 0px)) 50%;
   transform: translateX(-50%);
   background: rgba(34, 46, 39, 0.94);
   color: #fff;
@@ -821,6 +882,7 @@ input[type="range"] {
 }
 
 .toast[hidden] { display: none; }
+.toast:popover-open { display: inline-flex; }
 
 .toast-undo {
   background: rgba(255, 255, 255, 0.18);
@@ -919,6 +981,52 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .workspace {
     grid-template-columns: 1fr;
   }
+  .results-col {
+    order: -1;
+  }
+  .mobile-sticky-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: max(6px, env(safe-area-inset-top, 0px));
+    z-index: 15;
+    background: rgba(255, 254, 249, 0.96);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 8px 10px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+  .mobile-sticky-bar.good { border-color: #b7d2c2; background: rgba(245, 251, 247, 0.96); }
+  .mobile-sticky-bar.good #msbSurvival { color: var(--accent); }
+  .mobile-sticky-bar.warn { border-color: #e6c6a2; background: rgba(249, 239, 226, 0.96); }
+  .mobile-sticky-bar.warn #msbSurvival { color: var(--amber); }
+  .mobile-sticky-bar.risk { border-color: #e3b4b0; background: rgba(249, 232, 230, 0.96); }
+  .mobile-sticky-bar.risk #msbSurvival { color: var(--risk); }
+  .msb-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    min-width: 0;
+  }
+  .msb-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  .msb-item small {
+    color: var(--muted);
+    font-size: 0.74rem;
+  }
+  .msb-item strong {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.92rem;
+  }
   .kpi-grid, .tier-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -944,7 +1052,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .chart-head { flex-direction: column; align-items: flex-start; }
   .chart-controls { width: 100%; justify-content: space-between; }
   .canvas-wrap { height: 260px; }
-  .segmented .seg { padding: 4px 6px; font-size: 0.76rem; }
+  .segmented .seg { padding: 4px 6px; font-size: 0.76rem; min-height: 44px; }
+  .chip, .btn-secondary.small, .panel-footer button, .cur-wrap select, .assumptions-box summary { min-height: 44px; }
   .field.compact span { font-size: 0.74rem; }
 }
 

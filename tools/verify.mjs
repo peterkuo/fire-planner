@@ -367,19 +367,31 @@ test('FIRE Monte Carlo engine: determinism, analytical zero-vol check, crash str
   assert.ok(crash.p50[crash.retireIdx + 2] < norm.p50[norm.retireIdx + 2] * 0.7);
   assert.ok(crash.survivalRate <= norm.survivalRate);
 
-  // 6. URL hash round-trip & invalid clamp safety.
-  const hash = FireEngine.encodeHash({ ...base, currency: 'TWD', currentAssets: 4200000, sequenceShock: 'early-crash', displayMode: 'nominal' });
+  // 6. URL hash round-trip (including non-default seed) & invalid clamp safety.
+  const hash = FireEngine.encodeHash({ ...base, currency: 'TWD', currentAssets: 4200000, sequenceShock: 'early-crash', displayMode: 'nominal', seed: 9876543 });
+  assert.match(hash, /seed=9876543/);
   const decoded = FireEngine.decodeHash(hash, base);
   assert.equal(decoded.currency, 'TWD');
   assert.equal(decoded.currentAssets, 4200000);
   assert.equal(decoded.sequenceShock, 'early-crash');
   assert.equal(decoded.displayMode, 'nominal');
-  const clamped = FireEngine.decodeHash('#age=999&swr=-5&exp=0', base);
+  assert.equal(decoded.seed, 9876543);
+  const defaultHash = FireEngine.encodeHash(base);
+  assert.doesNotMatch(defaultHash, /seed=/);
+  const clamped = FireEngine.decodeHash('#age=999&swr=-5&exp=0&seed=-10', base);
   assert.equal(clamped.currentAge, 80);
   assert.equal(clamped.swr, 2);
   assert.equal(clamped.annualExpense, 1);
+  assert.equal(clamped.seed, 1);
 
-  // 7. Compact currency formatting for zh-TW 萬/億 and en K/M.
+  // 7. Lightweight 90% survival adjustment recommendation.
+  const tight = { ...base, retireAge: 48, currentAssets: 80000, monthlySavings: 1500 };
+  const adj = FireEngine.suggestAdjustment(tight, 90);
+  assert.ok(adj.delayAge === null || adj.delayAge > tight.retireAge);
+  assert.ok(adj.extraMonthly === null || adj.extraMonthly > 0);
+  assert.ok(adj.delayAge !== null || adj.extraMonthly !== null);
+
+  // 8. Compact currency formatting for zh-TW 萬/億 and en K/M.
   assert.match(FireEngine.formatCompact(12500000, 'TWD', 'zh-TW'), /NT\$1,250萬/);
   assert.match(FireEngine.formatCompact(1250000, 'USD', 'en'), /\$1\.25M/);
 });
