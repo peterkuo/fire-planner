@@ -67,3 +67,5 @@ node tools/preview.mjs
   1. 補齊其餘 16 語系財務專有名詞翻譯，轉正並拿掉 `Beta` 標記。
   2. 視需求增加「自動帶入退休後勞保/年金/固定被動收入」折抵選項或自訂股災年份。
   3. 評估是否加入歷史回測（例如 1928–2025 S&P 500 實際報酬序列）作為進階頁籤。
+
+- 2026-12-27 (v004): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
